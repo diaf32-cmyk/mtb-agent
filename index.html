@@ -213,7 +213,7 @@
 
   /* PROGRESO */
   .seg-ctrl { display: flex; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 3px; gap: 2px; }
-  .seg-ctrl button { flex: 1; background: none; border: none; border-radius: 6px; padding: 9px 8px; font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 500; color: var(--muted); cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+  .seg-ctrl button { flex: 1; background: none; border: none; border-radius: 6px; padding: 12px 6px; min-height: 42px; font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 500; color: var(--muted); cursor: pointer; white-space: nowrap; transition: all 0.15s; }
   .seg-ctrl button.active { background: var(--surface); color: var(--accent); font-weight: 600; box-shadow: var(--shadow); }
   .prog-sub { font-size: 0.74rem; color: var(--muted); margin: 12px 0; line-height: 1.6; }
   .prog-sub b { color: var(--text2); font-weight: 600; }
@@ -349,10 +349,10 @@
 
 <nav>
   <button class="tab-btn active" onclick="switchTab('session',this)">📊 Sesión</button>
+  <button class="tab-btn" onclick="switchTab('progress',this)">📈 Progreso</button>
   <button class="tab-btn" onclick="switchTab('records',this)">🏆 Records</button>
   <button class="tab-btn" onclick="switchTab('setup',this)">🔧 Setup Bici</button>
   <button class="tab-btn" onclick="switchTab('taller',this)">🛠 Taller</button>
-  <button class="tab-btn" onclick="switchTab('progress',this)">📈 Progreso</button>
 </nav>
 
 <main>
