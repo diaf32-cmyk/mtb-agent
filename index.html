@@ -217,7 +217,7 @@
   .seg-ctrl button.active { background: var(--surface); color: var(--accent); font-weight: 600; box-shadow: var(--shadow); }
   .prog-sub { font-size: 0.74rem; color: var(--muted); margin: 12px 0; line-height: 1.6; }
   .prog-sub b { color: var(--text2); font-weight: 600; }
-  .verdict { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; box-shadow: var(--shadow); }
+  .verdict { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; box-shadow: var(--shadow); }
   .verdict-lbl { font-family: 'DM Mono', monospace; font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 4px; }
   .verdict-txt { font-size: 0.9rem; font-weight: 600; line-height: 1.4; }
   .prog-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.68rem; color: var(--muted); margin-bottom: 10px; }
@@ -1284,7 +1284,13 @@ function mondayOf(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDa
 function bucketStart(mode, d) { return mode === 'week' ? mondayOf(d) : mode === 'month' ? new Date(d.getFullYear(), d.getMonth(), 1) : new Date(d.getFullYear(), 0, 1); }
 function bucketNext(mode, s) { const x = new Date(s); if (mode === 'week') x.setDate(x.getDate() + 7); else if (mode === 'month') x.setMonth(x.getMonth() + 1); else x.setFullYear(x.getFullYear() + 1); return x; }
 function bucketLabels(mode, s) {
-  if (mode === 'week') { const e = new Date(s); e.setDate(e.getDate() + 6); return { label: s.getDate() + ' ' + MESES[s.getMonth()], long: s.getDate() + ' ' + MESES[s.getMonth()] + ' – ' + e.getDate() + ' ' + MESES[e.getMonth()] }; }
+  if (mode === 'week') {
+    const e = new Date(s); e.setDate(e.getDate() + 6);
+    const th = new Date(s); th.setDate(th.getDate() + 3); // el jueves decide a qué mes pertenece la semana
+    const n = Math.ceil(th.getDate() / 7), mes = th.toLocaleDateString('es-CL', { month: 'long' });
+    const rango = s.getDate() + (s.getMonth() !== e.getMonth() ? ' ' + MESES[s.getMonth()] : '') + '–' + e.getDate() + ' ' + MESES[e.getMonth()];
+    return { label: 'Sem ' + n + ' ' + MESES[th.getMonth()], long: 'Semana ' + n + ' de ' + mes + (th.getFullYear() !== new Date().getFullYear() ? ' ' + th.getFullYear() : '') + ' (' + rango + ')' };
+  }
   if (mode === 'month') return { label: MESES[s.getMonth()] + (s.getMonth() === 0 ? " '" + String(s.getFullYear()).slice(2) : ''), long: s.toLocaleDateString('es-CL', { month: 'long', year: 'numeric' }) };
   return { label: String(s.getFullYear()), long: String(s.getFullYear()) };
 }
@@ -1462,70 +1468,6 @@ function trailCards(rows) {
     + (rest > 0 ? `<div class="prog-sub" style="margin-top:8px">${rest} pista${rest === 1 ? '' : 's'} más sin cambio o fuera del top 5.</div>` : '');
 }
 
-/* ── Avance por parque: por VISITA (no por semana). Cada visita se compara con la anterior al mismo parque,
-   solo en las pistas que corriste en ambas. Flow: última visita vs tu promedio en ese parque (menor = mejor). ── */
-function parkScores(rides, mode) {
-  const cutoff = mode === 'week' ? new Date(Date.now() - 84 * 864e5) : mode === 'month' ? new Date(Date.now() - 183 * 864e5) : null;
-  const dayKey = d => d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
-  const V = {};
-  rides.filter(r => !cutoff || r.date >= cutoff).forEach(r => {
-    const p = parkOfRide(r), key = p + '|' + dayKey(r.date);
-    const v = V[key] || (V[key] = { park: p, date: r.date, trails: {}, flows: [] });
-    if (r.flow != null) v.flows.push(r.flow);
-    (r.act.segments || []).forEach(sg => {
-      if (sg.seconds == null) return; const k = canonTrail(sg.name); if (!k) return;
-      if (v.trails[k] == null || sg.seconds < v.trails[k]) v.trails[k] = sg.seconds;
-    });
-  });
-  const byPark = {};
-  Object.values(V).forEach(v => { v.flow = v.flows.length ? v.flows.reduce((a, c) => a + c, 0) / v.flows.length : null; (byPark[v.park] = byPark[v.park] || []).push(v); });
-  const rows = [];
-  Object.keys(byPark).forEach(name => {
-    const vs = byPark[name].sort((a, b) => a.date - b.date), n = vs.length;
-    const step = i => { // avance de la visita i vs la i-1, en pistas comunes
-      const c = Object.keys(vs[i].trails).filter(k => vs[i - 1].trails[k] != null);
-      if (!c.length) return null;
-      const d = c.reduce((t, k) => t + (vs[i - 1].trails[k] - vs[i].trails[k]) / vs[i - 1].trails[k] * 100, 0) / c.length;
-      return { d, n: c.length };
-    };
-    const steps = []; for (let i = 1; i < n; i++) { const st = step(i); if (st) steps.push({ d: st.d, n: st.n, date: vs[i].date }); }
-    const last = steps.length && steps[steps.length - 1].date === vs[n - 1].date ? steps[steps.length - 1] : null;
-    const fl = vs.map(v => v.flow).filter(x => x != null), fLast = vs[n - 1].flow;
-    const prevF = vs.slice(0, n - 1).map(v => v.flow).filter(x => x != null);
-    rows.push({ name, n, lastDate: vs[n - 1].date, prevDate: n > 1 ? vs[n - 2].date : null, last, hist: steps.slice(-5),
-      fLast, fAvg: prevF.length ? prevF.reduce((a, c) => a + c, 0) / prevF.length : null });
-  });
-  return rows.sort((a, b) => (b.last ? b.last.d : -1e9) - (a.last ? a.last.d : -1e9));
-}
-function parkCards(rows) {
-  if (!rows.length) return '<div style="color:var(--muted);font-size:0.82rem;padding:16px;">Sin salidas en esta ventana.</div>';
-  const fd = d => d.getDate() + ' ' + MESES[d.getMonth()];
-  return '<div class="rk-list">' + rows.map(r => {
-    const head = `<div class="pk-name">${esc(r.name)} <small style="color:var(--muted);font-weight:400">${r.n} visita${r.n === 1 ? '' : 's'}</small></div>`;
-    if (!r.last) {
-      const why = r.n < 2 ? 'Primera visita: aún no hay con qué comparar.' : 'Sin pistas en común con la visita anterior.';
-      return `<div class="pk-row"><div>${head}<div class="pk-trend nt">${why}</div></div><div class="pk-score" style="color:var(--muted)">—</div><div class="pk-sub"><span>última ${fd(r.lastDate)}</span></div></div>`;
-    }
-    const d = r.last.d, eq = Math.abs(d) < 0.05, cls = eq ? 'nt' : (d > 0 ? 'up' : 'dn');
-    const big = eq ? '＝' : (d > 0 ? '▲ ' : '▼ ') + Math.abs(d).toFixed(1) + '%';
-    const txt = eq ? 'igual de rápido' : (d > 0 ? 'más rápido' : 'más lento');
-    const mx = Math.max(3, ...r.hist.map(h => Math.abs(h.d)));
-    const bars = r.hist.map(h => {
-      const hh = Math.max(4, Math.abs(h.d) / mx * 30), c = Math.abs(h.d) < 0.05 ? 'nt' : (h.d > 0 ? 'up' : 'dn');
-      return `<div class="pk-hb"><i class="${c}" style="height:${hh.toFixed(0)}px" title="${(h.d > 0 ? '+' : '') + h.d.toFixed(1)}%"></i><em>${fd(h.date)}</em></div>`;
-    }).join('');
-    let fl = '';
-    if (r.fLast != null && r.fAvg != null) {
-      const fe = Math.abs(r.fLast - r.fAvg) < 0.005, fb = r.fLast < r.fAvg;
-      fl = `<span class="${fe ? 'nt' : (fb ? 'up' : 'dn')}">🌊 Flow ${r.fLast.toFixed(2)} vs ${r.fAvg.toFixed(2)} tu promedio aquí (${fe ? 'igual' : (fb ? 'mejor' : 'peor')})</span>`;
-    }
-    return `<div class="pk-row"><div>${head}<div class="pk-trend ${cls}">${txt} · ${r.last.n} pista${r.last.n === 1 ? '' : 's'} en común vs visita del ${fd(r.prevDate)}</div></div>
-      <div class="pk-score ${cls}">${big}</div>
-      <div class="pk-hist">${bars}</div>
-      <div class="pk-sub"><span>última ${fd(r.lastDate)}</span>${fl}</div></div>`;
-  }).join('') + '</div>';
-}
-
 /* ── Render principal ── */
 function setProgressMode(m) { PROG.mode = m; PROG.cmpA = PROG.cmpB = null; renderProgress(); }
 function renderProgress() {
@@ -1537,17 +1479,13 @@ function renderProgress() {
   if (!rides.length) { root.innerHTML = `<div class="seg-ctrl">${seg}</div><div style="color:var(--muted);padding:20px;font-size:0.85rem;">Sin salidas con datos desde mayo 2026.</div>`; return; }
   PROG.all = buildBuckets(rides, mode);
   const winTxt = mode === 'week' ? 'últimas 12 semanas' : mode === 'month' ? 'últimos 6 meses' : 'todo desde mayo 2026';
-  const trails = trailProgress(rides, mode), P = parkScores(rides, mode);
+  const trails = trailProgress(rides, mode);
   const imp = trails.filter(t => t.dIdx > 0).sort((a, b) => b.dIdx - a.dIdx)[0], dec = trails.filter(t => t.dIdx < 0).sort((a, b) => a.dIdx - b.dIdx)[0];
-  const withD = P.filter(r => r.last), pUp = withD.filter(r => r.last.d > 0.05).length;
   const verdict = `<div class="verdict">
     <div><div class="verdict-lbl">🟢 Pista que más mejoró</div><div class="verdict-txt">${imp ? esc(imp.name) + ' ▲ ' + imp.dIdx.toFixed(1) + '%' : '—'}</div></div>
-    <div><div class="verdict-lbl">🔴 Pista que más bajó</div><div class="verdict-txt">${dec ? esc(dec.name) + ' ▼ ' + Math.abs(dec.dIdx).toFixed(1) + '%' : '—'}</div></div>
-    <div><div class="verdict-lbl">🌲 Parques</div><div class="verdict-txt">${withD.length ? pUp + ' de ' + withD.length + ' mejorando' : '—'}</div></div></div>`;
-  const how = `<details class="idx-note"><summary>¿Cómo se lee?</summary>Cada <b>visita</b> a un parque (un día) se compara con tu visita anterior <b>al mismo parque</b>, solo en las pistas que corriste en ambas (tu mejor pasada de cada una). El número grande es cuánto más rápido (▲) o más lento (▼) fuiste en promedio. Las barras muestran las últimas visitas: verde = más rápido que la anterior, rojo = más lento. El Flow se compara contra tu promedio en ese mismo parque (menor = mejor), porque cada terreno da un Flow distinto. No depende de cuántas semanas pasen entre visitas.</details>`;
-  root.innerHTML = `<div class="seg-ctrl">${seg}</div><div class="prog-sub">El selector define la ventana de parques y pistas (<b>${winTxt}</b>) y el tipo de período del comparador.</div>${verdict}
+    <div><div class="verdict-lbl">🔴 Pista que más bajó</div><div class="verdict-txt">${dec ? esc(dec.name) + ' ▼ ' + Math.abs(dec.dIdx).toFixed(1) + '%' : '—'}</div></div></div>`;
+  root.innerHTML = `<div class="seg-ctrl">${seg}</div><div class="prog-sub">El selector define la ventana de las pistas (<b>${winTxt}</b>) y el tipo de período del comparador.</div>${verdict}
     <div class="section-title">⚖️ Comparar dos períodos</div><div id="cmp-root"></div>
-    <div class="section-title">🌲 Avance por parque · ${winTxt}</div>${how}${parkCards(P)}
     <div class="section-title">🏁 Tus pistas · ${winTxt}</div>${trailCards(trails)}`;
   renderCompare();
 }
@@ -1565,7 +1503,7 @@ function renderCompare() {
   if (!bks.some(b => keyOf(b) === PROG.cmpA)) PROG.cmpA = keyOf(bks[bks.length - 1]);
   if (!bks.some(b => keyOf(b) === PROG.cmpB)) PROG.cmpB = keyOf(bks[bks.length - 2]);
   const A = bks.find(b => keyOf(b) === PROG.cmpA), B = bks.find(b => keyOf(b) === PROG.cmpB);
-  const opts = sel => bks.slice().reverse().map(b => `<option value="${keyOf(b)}"${keyOf(b) === sel ? ' selected' : ''}>${esc(b.long)}${b.complete ? '' : ' (actual)'} · ${b.rides.length} sal.</option>`).join('');
+  const opts = sel => bks.slice().reverse().map(b => `<option value="${keyOf(b)}"${keyOf(b) === sel ? ' selected' : ''}>${esc(b.long)}${b.complete ? '' : ' · actual'} · ${b.rides.length} sal.</option>`).join('');
   const nm = { week: 'semana', month: 'mes', year: 'año' }[mode];
 
   const sum = (rs, f) => rs.reduce((t, r) => t + (f(r) || 0), 0);
