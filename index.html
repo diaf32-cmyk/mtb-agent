@@ -1362,11 +1362,11 @@ function trailHistoryBody(rides, mode) {
   bks = bks.slice(-maxN);
   const have = bks.filter(b => b.sec != null);
   if (!have.length) return '<div class="prog-sub">Sin pasadas de esta pista en este rango.</div>';
-  const bestAll = Math.min(...have.map(b => b.sec));
+  const bestAll = Math.min(...have.map(b => b.sec)), worstAll = Math.max(...have.map(b => b.sec));
   let prev = null;
   const cols = bks.map(b => {
     if (b.sec == null) return `<div class="th-col"><div class="th-gap">sin<br>dato</div><div class="th-lbl">${esc(b.label)}</div></div>`;
-    const h = Math.round(18 + (bestAll / b.sec) * 92);
+    const h = Math.round(24 + (worstAll > bestAll ? (b.sec - bestAll) / (worstAll - bestAll) : 0) * 86);
     const cls = prev == null ? 'nt' : (b.sec < prev - 0.5 ? 'up' : (b.sec > prev + 0.5 ? 'dn' : 'nt'));
     prev = b.sec;
     return `<div class="th-col"><div class="th-val">${formatTime(Math.round(b.sec))}</div><div class="th-bar ${cls}${b.sec === bestAll ? ' best' : ''}" style="height:${h}px"></div><div class="th-lbl">${esc(b.label)}</div></div>`;
@@ -1375,7 +1375,7 @@ function trailHistoryBody(rides, mode) {
   const dl = before ? (before.sec - last.sec) / before.sec * 100 : null;
   const sum = `Mejor: <b>${formatTime(Math.round(bestAll))}</b> · Último: <b>${formatTime(Math.round(last.sec))}</b>` + (dl == null ? '' : ` · <span class="${Math.abs(dl) < 0.05 ? 'nt' : (dl > 0 ? 'up' : 'dn')}">${Math.abs(dl) < 0.05 ? '＝ igual que el anterior' : (dl > 0 ? '▲ ' : '▼ ') + Math.abs(dl).toFixed(1) + '% vs ' + (mode === 'ride' ? 'la pasada anterior' : 'el período anterior')}</span>`);
   return `<div class="prog-sub" style="margin:8px 0 10px">${sum}</div><div class="th-chart">${cols}</div>
-    <div class="prog-sub" style="margin-top:6px">Cada barra es tu <b>mejor tiempo</b> en esa pista dentro del período; más alta = más rápida. 🟢 mejoró vs el período anterior · 🔴 empeoró · borde dorado = tu mejor marca.</div>`;
+    <div class="prog-sub" style="margin-top:6px">Cada barra es tu <b>mejor tiempo</b> en esa pista dentro del período; <b>barra más baja = menos tiempo = más rápido</b>. 🟢 más rápido que el período anterior · 🔴 más lento · borde dorado = tu mejor marca.</div>`;
 }
 function trailHistory(rides, mode) {
   const L = trailList(rides); if (!L.length) return '';
