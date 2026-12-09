@@ -217,23 +217,54 @@
   .seg-ctrl button.active { background: var(--surface); color: var(--accent); font-weight: 600; box-shadow: var(--shadow); }
   .prog-sub { font-size: 0.74rem; color: var(--muted); margin: 12px 0; line-height: 1.6; }
   .prog-sub b { color: var(--text2); font-weight: 600; }
-  .verdict { display: flex; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; box-shadow: var(--shadow); }
-  .verdict > div { flex: 1; }
-  .verdict-lbl { font-family: 'DM Mono', monospace; font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 4px; }
-  .verdict-val { font-size: 1.35rem; font-weight: 700; display: flex; gap: 14px; }
-  .verdict-val .up { color: var(--green); } .verdict-val .dn { color: var(--red); }
-  .pm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .verdict { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; box-shadow: var(--shadow); }
+  .verdict-lbl { font-family: 'DM Mono', monospace; font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 4px; }
+  .verdict-txt { font-size: 0.9rem; font-weight: 600; line-height: 1.4; }
+  .prog-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.68rem; color: var(--muted); margin-bottom: 10px; }
+  .lg { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .lg.up { background: var(--green); } .lg.dn { background: var(--red); }
+  .pm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
   .pm-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); min-width: 0; }
-  .pm-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-  .pm-label { font-size: 0.86rem; font-weight: 600; color: var(--text); }
-  .pm-hint { font-family: 'DM Mono', monospace; font-size: 0.56rem; color: var(--muted); margin-top: 1px; }
-  .pm-delta { font-family: 'DM Mono', monospace; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
-  .pm-delta.up { color: var(--green); } .pm-delta.dn { color: var(--red); } .pm-delta.nt { color: var(--muted); }
-  .pm-value { font-size: 1.7rem; font-weight: 700; line-height: 1.1; margin-top: 6px; }
-  .pm-base { font-size: 0.68rem; color: var(--muted); margin-bottom: 6px; }
+  .pm-label { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+  .pm-hint { font-family: 'DM Mono', monospace; font-size: 0.58rem; font-weight: 400; color: var(--muted); }
+  .pm-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .pm-value { font-size: 1.7rem; font-weight: 700; line-height: 1.1; }
+  .pm-chip { font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
+  .pm-chip.up { color: var(--green); } .pm-chip.dn { color: var(--red); } .pm-chip.nt { color: var(--muted); }
+  .pm-base { font-size: 0.68rem; color: var(--muted); margin-bottom: 4px; min-height: 1em; }
   .pm-empty { font-size: 0.74rem; color: var(--muted); padding: 22px 0; text-align: center; }
   .pchart svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
   .pm-readout { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--text2); min-height: 1.2em; margin-top: 2px; }
+  .more { margin-top: 14px; } .more summary { cursor: pointer; font-size: 0.78rem; font-weight: 600; color: var(--accent); line-height: 1.5; }
+  .rk-legend { display: flex; justify-content: space-between; font-size: 0.64rem; color: var(--muted); margin: 0 0 8px; font-family: 'DM Mono', monospace; }
+  .rk-legend .up, .rk-fill.up { color: var(--green); } .rk-legend .dn { color: var(--red); }
+  .rk-list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 16px; box-shadow: var(--shadow); }
+  .rk-row { display: grid; grid-template-columns: 130px 1fr 58px; gap: 4px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--bg2); }
+  .rk-row:last-child { border-bottom: none; }
+  .rk-name { font-size: 0.86rem; font-weight: 600; } .rk-name small { font-family: 'DM Mono', monospace; font-size: 0.6rem; color: var(--muted); font-weight: 400; }
+  .rk-bar { position: relative; height: 12px; background: var(--bg2); border-radius: 6px; }
+  .rk-bar::after { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--muted); opacity: 0.6; }
+  .rk-fill { position: absolute; top: 0; bottom: 0; }
+  .rk-fill.up { left: 50%; background: var(--green); border-radius: 0 6px 6px 0; }
+  .rk-fill.dn { right: 50%; background: var(--red); border-radius: 6px 0 0 6px; }
+  .rk-val { font-family: 'DM Mono', monospace; font-size: 0.82rem; font-weight: 700; text-align: right; }
+  .rk-val.up { color: var(--green); } .rk-val.dn { color: var(--red); }
+  .rk-sub { grid-column: 1 / -1; font-size: 0.68rem; color: var(--muted); }
+  .cp-pick { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .cp-pick label { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 200px; }
+  .cp-pick select { flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 10px; font-family: 'Inter', sans-serif; font-size: 0.8rem; color: var(--text); }
+  .cp-tag { display: inline-block; font-family: 'DM Mono', monospace; font-weight: 700; font-size: 0.7rem; width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 50%; color: #fff; }
+  .cp-tag.a { background: var(--accent); } .cp-tag.b { background: var(--muted); }
+  .cp-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 16px 10px; box-shadow: var(--shadow); }
+  .cp-row { display: grid; grid-template-columns: 110px 1fr 1fr 82px; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--bg2); }
+  .cp-head { font-size: 0.68rem; color: var(--muted); font-family: 'DM Mono', monospace; align-items: end; }
+  .cp-lbl { font-size: 0.82rem; font-weight: 600; }
+  .cp-cell b { font-family: 'DM Mono', monospace; font-size: 0.82rem; font-weight: 500; display: block; }
+  .cp-bar { height: 6px; background: var(--bg2); border-radius: 3px; margin-top: 3px; overflow: hidden; }
+  .cp-bar i { display: block; height: 100%; border-radius: 3px; } .cp-bar i.a { background: var(--accent); } .cp-bar i.b { background: var(--muted); opacity: 0.6; }
+  .cp-diff { font-family: 'DM Mono', monospace; font-size: 0.74rem; font-weight: 700; text-align: right; white-space: nowrap; }
+  .cp-diff.up { color: var(--green); } .cp-diff.dn { color: var(--red); } .cp-diff.nt { color: var(--muted); }
+  .cp-sec { font-family: 'DM Mono', monospace; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 14px 0 2px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
   .idx-note { font-size: 0.74rem; color: var(--text2); line-height: 1.6; margin-bottom: 10px; background: var(--bg2); border-radius: var(--radius-sm); padding: 9px 12px; }
   .idx-note summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 
@@ -264,7 +295,7 @@
     .kpi-grid { grid-template-columns: 1fr 1fr; }
     .session-grid, .setup-grid { grid-template-columns: 1fr; }
     .records-grid { grid-template-columns: 1fr; }
-    .pm-grid { grid-template-columns: 1fr; }
+    .pm-grid { grid-template-columns: 1fr; } .verdict { grid-template-columns: 1fr; } .rk-row { grid-template-columns: 100px 1fr 54px; } .cp-row { grid-template-columns: 78px 1fr 1fr 68px; gap: 6px; }
     .dyn-grid { grid-template-columns: 1fr 1fr; }
     .kpi-value { font-size: 1.6rem; }
     main { padding: 12px; }
@@ -1285,39 +1316,38 @@ function deltaClass(m, delta) { return delta == null || m.dir === 0 ? 'nt' : (de
 const arrow = d => d == null ? '—' : (Math.abs(d) < 0.05 ? '＝ 0.0%' : (d > 0 ? '▲ +' : '▼ −') + Math.abs(d).toFixed(1) + '%');
 const fmtSec = x => { const a = Math.abs(Math.round(x)); return a >= 60 ? Math.floor(a / 60) + 'm ' + String(a % 60).padStart(2, '0') + 's' : a + 's'; };
 
-/* ── Gráfico de línea SVG (huecos reales + media móvil punteada) ── */
+/* ── Barras: verde = mejor que el período anterior, rojo = peor, gris = informativo ── */
 function chartHTML(id, m, bks, mode) {
   const vals = bks.map(b => aggMetric(m, b.rides));
   const nn = vals.filter(v => v != null);
-  if (nn.length < 2) return '<div class="pm-empty">Aún sin suficientes datos para graficar</div>';
-  const W = 320, H = 130, L = 34, R = 8, T = 10, B = 20;
-  const lo = Math.min(...nn), hi = Math.max(...nn);
-  let mn = lo, mx = hi; if (mn === mx) { mn -= 1; mx += 1; }
-  const pad = (mx - mn) * 0.14; mn -= pad; mx += pad;
-  const n = vals.length;
-  const X = i => n === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (n - 1);
-  const Y = v => T + (1 - (v - mn) / (mx - mn)) * (H - T - B);
-  const xs = vals.map((_, i) => X(i));
-  let s = '';
-  [lo, (lo + hi) / 2, hi].forEach(t => { s += `<line x1="${L}" x2="${W - R}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" stroke="var(--border)" stroke-width="0.6" stroke-dasharray="2 3"/><text x="${L - 4}" y="${(Y(t) + 3).toFixed(1)}" text-anchor="end" font-size="8.5" fill="var(--muted)" font-family="DM Mono,monospace">${t.toFixed(m.dec)}</text>`; });
-  // tramos continuos (se corta donde hay hueco)
-  let run = [];
-  const flush = () => { if (run.length > 1) s += `<polyline points="${run.map(p => p.join(',')).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`; run = []; };
-  vals.forEach((v, i) => { if (v == null) flush(); else run.push([xs[i].toFixed(1), Y(v).toFixed(1)]); });
-  flush();
-  // media móvil (cruza huecos: es la tendencia)
-  const k = mode === 'ride' ? 5 : 3, hist = [], ma = [];
-  vals.forEach((v, i) => { if (v != null) { hist.push(v); const sl = hist.slice(-k); ma.push(xs[i].toFixed(1) + ',' + Y(sl.reduce((a, c) => a + c, 0) / sl.length).toFixed(1)); } });
-  if (nn.length >= 3) s += `<polyline points="${ma.join(' ')}" fill="none" stroke="var(--accent2)" stroke-width="1.6" stroke-dasharray="4 3" stroke-linecap="round"/>`;
-  vals.forEach((v, i) => { if (v == null) return; const open = !bks[i].complete; s += `<circle cx="${xs[i].toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${mode === 'ride' ? 2.2 : 3}" fill="${open ? 'var(--surface)' : 'var(--accent)'}" stroke="var(--accent)" stroke-width="1.4"/>`; });
-  [0, Math.floor((n - 1) / 2), n - 1].filter((v, i, a) => a.indexOf(v) === i).forEach((i, j, a) => {
-    const anchor = i === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle');
-    s += `<text x="${xs[i].toFixed(1)}" y="${H - 5}" text-anchor="${anchor}" font-size="8.5" fill="var(--muted)" font-family="DM Mono,monospace">${esc(bks[i].label)}</text>`;
+  if (nn.length < 2) return '<div class="pm-empty">Aún sin suficientes períodos para comparar</div>';
+  const W = 320, H = 124, T = 18, B = 18, n = vals.length;
+  const lo = Math.min(...nn), hi = Math.max(...nn), rng = (hi - lo) || 1;
+  const floor = lo - rng * 0.6;                      // base recortada para que se noten las diferencias
+  const slot = (W - 8) / n, bw = Math.min(slot * 0.72, 28), Hh = H - T - B;
+  const hOf = v => 4 + (v - floor) / (hi - floor) * (Hh - 4);
+  const bestV = m.dir > 0 ? hi : (m.dir < 0 ? lo : null);
+  let lastI = n - 1; while (vals[lastI] == null) lastI--;
+  const cx = vals.map((_, i) => 4 + i * slot + slot / 2);
+  let s = `<rect class="cur" y="${T - 6}" width="${slot.toFixed(1)}" height="${H - T - B + 6}" fill="var(--bg2)" rx="3" style="display:none"/>`;
+  let prev = null, starDone = false;
+  vals.forEach((v, i) => {
+    const x = cx[i] - bw / 2;
+    if (v == null) { s += `<rect x="${x.toFixed(1)}" y="${H - B - 2}" width="${bw.toFixed(1)}" height="2" fill="var(--border)"/>`; return; }
+    let col = 'var(--muted)';
+    if (m.dir !== 0 && prev != null) col = (v - prev) * m.dir > 0 ? 'var(--green)' : ((v - prev) * m.dir < 0 ? 'var(--red)' : 'var(--muted)');
+    else if (m.dir !== 0) col = 'var(--bg3)';
+    const h = hOf(v), op = bks[i].complete ? (m.dir === 0 ? 0.55 : 0.9) : 0.4;
+    s += `<rect x="${x.toFixed(1)}" y="${(H - B - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2.5" fill="${col}" opacity="${op}"/>`;
+    const isBest = bestV != null && v === bestV && !starDone; if (isBest) starDone = true;
+    if (n <= 9 || i === lastI || isBest)
+      s += `<text x="${cx[i].toFixed(1)}" y="${(H - B - h - 4).toFixed(1)}" text-anchor="middle" font-size="${isBest ? 9.5 : 8.5}" font-weight="${isBest ? 700 : 400}" fill="${isBest ? 'var(--text)' : 'var(--text2)'}" font-family="DM Mono,monospace">${isBest ? '★' : ''}${v.toFixed(m.dec)}</text>`;
+    prev = v;
   });
-  s += `<line class="cur" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--text2)" stroke-width="0.8" style="display:none"/>`;
+  const idxs = n <= 9 ? vals.map((_, i) => i) : [0, Math.floor((n - 1) / 2), n - 1];
+  idxs.forEach(i => { s += `<text x="${cx[i].toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="8.5" fill="var(--muted)" font-family="DM Mono,monospace">${esc(bks[i].label)}</text>`; });
   const text = i => `${bks[i].long}${bks[i].complete ? '' : ' (en curso)'}: ${fmtM(m, vals[i])} · ${bks[i].rides.length} salida${bks[i].rides.length === 1 ? '' : 's'}`;
-  CHARTS[id] = { xs, vals, text };
-  let lastI = vals.length - 1; while (vals[lastI] == null) lastI--;
+  CHARTS[id] = { xs: cx, vals, text, slot };
   return `<div class="pchart" data-cid="${id}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m.label)}">${s}</svg><div class="pm-readout">${esc(text(lastI))}</div></div>`;
 }
 function bindCharts() {
@@ -1329,7 +1359,7 @@ function bindCharts() {
       let best = -1, bd = 1e9;
       C.xs.forEach((xx, i) => { if (C.vals[i] == null) return; const d = Math.abs(xx - x); if (d < bd) { bd = d; best = i; } });
       if (best < 0) return;
-      cur.setAttribute('x1', C.xs[best]); cur.setAttribute('x2', C.xs[best]); cur.style.display = '';
+      cur.setAttribute('x', C.xs[best] - C.slot / 2); cur.style.display = '';
       ro.textContent = C.text(best);
     };
     el.addEventListener('pointermove', h); el.addEventListener('click', h);
@@ -1338,11 +1368,15 @@ function bindCharts() {
 
 function metricCard(m, W, chartBks, mode) {
   const c = compare(m, W);
-  const cls = deltaClass(m, c.delta);
-  const baseTxt = c.base != null ? 'prom. previo ' + fmtM(m, c.base) : 'sin período previo aún';
+  let chip, cls = deltaClass(m, c.delta);
+  if (c.delta == null) chip = 'sin período previo';
+  else if (m.dir === 0) chip = '⚪ ' + arrow(c.delta) + ' · informativo';
+  else if (Math.abs(c.delta) < 0.05) chip = '＝ Igual';
+  else chip = (cls === 'up' ? '🟢 Mejoró ' : '🔴 Retrocedió ') + arrow(c.delta).replace(/^[▲▼] ?/, '');
+  const baseTxt = c.base != null ? 'tu promedio previo: ' + fmtM(m, c.base) : '';
   return `<div class="pm-card">
-    <div class="pm-head"><div><div class="pm-label">${m.label}</div><div class="pm-hint">${m.hint}</div></div><div class="pm-delta ${cls}">${arrow(c.delta)}</div></div>
-    <div class="pm-value">${fmtM(m, c.cur)}</div>
+    <div class="pm-label">${m.label} <span class="pm-hint">· ${m.hint}</span></div>
+    <div class="pm-row"><div class="pm-value">${fmtM(m, c.cur)}</div><div class="pm-chip ${cls}">${chip}</div></div>
     <div class="pm-base">${baseTxt}</div>
     ${chartHTML('c-' + m.id, m, chartBks, mode)}
   </div>`;
@@ -1379,31 +1413,25 @@ function trailProgress(rides, mode) {
   });
   return rows.sort((a, b) => (b.n - a.n) || a.name.localeCompare(b.name)).slice(0, 14);
 }
-function sparkSVG(vals) {
-  const W = 110, H = 34, mn = Math.min(...vals), mx = Math.max(...vals), sp = (mx - mn) || 1;
-  const pts = vals.map((v, i) => [(4 + i * (W - 8) / Math.max(vals.length - 1, 1)).toFixed(1), (H - 5 - (v - mn) / sp * (H - 10)).toFixed(1)]);
-  const l = pts[pts.length - 1];
-  return `<svg viewBox="0 0 ${W} ${H}" width="110" height="34" style="flex-shrink:0"><polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${l[0]}" cy="${l[1]}" r="2.8" fill="var(--accent)"/></svg>`;
-}
 function trailCards(rows) {
   if (!rows.length) return '<div style="color:var(--muted);font-size:0.82rem;padding:16px;">Aún no hay pistas con al menos 2 pasadas en esta ventana.</div>';
-  return '<div class="pistas-list">' + rows.map(r => {
-    const up = r.dIdx >= 0, cls = up ? 'ok' : 'fire';
-    const ds = Math.round(r.dSec), dsTxt = ds === 0 ? '= igual' : (ds < 0 ? '−' : '+') + fmtSec(ds), dsCol = ds <= 0 ? 'var(--green)' : 'var(--red)';
-    return `<div class="pista-card"><div class="pista-header"><div class="pista-name">${esc(r.name)} <span style="color:var(--muted);font-family:'DM Mono',monospace;font-size:0.62rem;">${r.n}×</span></div><div class="pista-pill ${cls}">${up ? '▲ +' : '▼ −'}${Math.abs(r.dIdx).toFixed(1)}%</div></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-        <div class="pista-stats">
-          <div class="pista-stat"><div class="pista-stat-lbl">Último</div><div class="pista-stat-val">${formatTime(Math.round(r.last.sec))}</div></div>
-          <div class="pista-stat"><div class="pista-stat-lbl">Récord</div><div class="pista-stat-val">${r.rec != null ? formatTime(Math.round(r.rec)) : '—'}</div></div>
-          <div class="pista-stat"><div class="pista-stat-lbl">Índice</div><div class="pista-stat-val">${r.last.idx.toFixed(0)}</div></div>
-          <div class="pista-stat"><div class="pista-stat-lbl">Tiempo vs previas</div><div class="pista-stat-val" style="color:${dsCol}">${dsTxt}</div></div>
-        </div>${sparkSVG(r.series)}
-      </div></div>`;
+  const sorted = rows.slice().sort((a, b) => b.dIdx - a.dIdx);
+  const maxAbs = Math.max(5, ...sorted.map(r => Math.abs(r.dIdx)));
+  return `<div class="rk-legend"><span class="dn">◀ más lenta / peor</span><span>igual que antes</span><span class="up">más rápida / mejor ▶</span></div><div class="rk-list">` + sorted.map(r => {
+    const up = r.dIdx >= 0, w = Math.min(Math.abs(r.dIdx) / maxAbs * 50, 50);
+    const ds = Math.round(r.dSec);
+    const tTxt = ds === 0 ? 'mismo tiempo' : fmtSec(ds) + (ds < 0 ? ' más rápido' : ' más lento');
+    return `<div class="rk-row">
+      <div class="rk-name">${esc(r.name)} <small>${r.n}×</small></div>
+      <div class="rk-bar"><div class="rk-fill ${up ? 'up' : 'dn'}" style="width:${w.toFixed(1)}%"></div></div>
+      <div class="rk-val ${up ? 'up' : 'dn'}">${up ? '+' : '−'}${Math.abs(r.dIdx).toFixed(1)}%</div>
+      <div class="rk-sub">${tTxt} · último ${formatTime(Math.round(r.last.sec))}${r.rec != null ? ' · récord ' + formatTime(Math.round(r.rec)) : ''}</div>
+    </div>`;
   }).join('') + '</div>';
 }
 
 /* ── Render principal ── */
-function setProgressMode(m) { PROG.mode = m; renderProgress(); }
+function setProgressMode(m) { PROG.mode = m; PROG.cmpA = PROG.cmpB = null; renderProgress(); }
 function renderProgress() {
   const root = document.getElementById('progress-root');
   if (!root || !STATE.garminData?.activities) return;
@@ -1413,28 +1441,95 @@ function renderProgress() {
   if (!rides.length) { root.innerHTML = `<div class="seg-ctrl">${seg}</div><div style="color:var(--muted);padding:20px;font-size:0.85rem;">Sin salidas con datos desde mayo 2026.</div>`; return; }
 
   const all = buildBuckets(rides, mode);
+  PROG.all = all;
   const chartBks = mode === 'week' ? all.slice(-20) : all;
   const W = kpiWindows(rides, mode, all);
   const unit = { week: 'semanas', month: 'meses', year: 'años', ride: 'bloques de 5 salidas' }[mode];
   let sub;
-  if (mode === 'ride') sub = `Comparando tus <b>últimas 5 salidas</b> vs el promedio de los ${Math.max(W.length - 1, 0)} bloques de 5 anteriores. Gráficos: una salida por punto.`;
-  else sub = `Comparando <b>${W[0].long}</b>${W[0].complete ? '' : ' (en curso)'} vs el promedio de ${W.length > 1 ? 'los ' + (W.length - 1) + ' ' + unit + ' previos con datos' : 'ningún período previo todavía'}. Línea punteada = media móvil · punto hueco = período en curso · huecos = sin salidas.`;
+  if (mode === 'ride') sub = `Comparando tus <b>últimas 5 salidas</b> vs el promedio de los ${Math.max(W.length - 1, 0)} bloques de 5 anteriores. Gráficos: una barra por salida.`;
+  else sub = `Comparando <b>${W[0].long}</b>${W[0].complete ? '' : ' (en curso)'} vs el promedio de ${W.length > 1 ? 'los ' + (W.length - 1) + ' ' + unit + ' previos con datos' : 'ningún período previo todavía'}. Períodos sin salida aparecen como una rayita gris.`;
 
-  // veredicto: solo métricas con dirección + pistas
-  let up = 0, dn = 0;
-  [...PM_QUALITY, ...PM_PHYS].filter(m => m.dir !== 0).forEach(m => { const c = compare(m, W); if (c.delta != null) { if (c.delta * m.dir > 0) up++; else if (c.delta * m.dir < 0) dn++; } });
+  // veredicto en lenguaje simple
+  const DIRM = [...PM_QUALITY, ...PM_PHYS].filter(m => m.dir !== 0);
+  const better = [], worse = [];
+  DIRM.forEach(m => { const c = compare(m, W); if (c.delta != null && Math.abs(c.delta) >= 0.05) (c.delta * m.dir > 0 ? better : worse).push(m.label); });
   const trails = trailProgress(rides, mode);
-  const tUp = trails.filter(t => t.dIdx >= 0).length, tDn = trails.length - tUp;
-  const verdict = `<div class="verdict"><div><div class="verdict-lbl">Pilotaje y velocidad</div><div class="verdict-val"><span class="up">▲ ${up}</span> <span class="dn">▼ ${dn}</span></div></div><div><div class="verdict-lbl">Pistas (índice)</div><div class="verdict-val"><span class="up">▲ ${tUp}</span> <span class="dn">▼ ${tDn}</span></div></div></div>`;
+  const tUp = trails.filter(t => t.dIdx >= 0).length;
+  const verdict = `<div class="verdict">
+    <div><div class="verdict-lbl">🟢 Mejoraron</div><div class="verdict-txt">${better.length ? better.join(', ') : '—'}</div></div>
+    <div><div class="verdict-lbl">🔴 Retrocedieron</div><div class="verdict-txt">${worse.length ? worse.join(', ') : '—'}</div></div>
+    <div><div class="verdict-lbl">🏁 Pistas</div><div class="verdict-txt">${tUp} de ${trails.length} mejor que antes</div></div></div>`;
 
-  const winTxt = mode === 'week' ? 'últimas 12 semanas' : mode === 'month' ? 'últimos 6 meses' : 'todo el historial desde mayo';
+  const winTxt = mode === 'week' ? 'últimas 12 semanas' : mode === 'month' ? 'últimos 6 meses' : 'todo desde mayo';
+  const main = PM_QUALITY.concat(PM_PHYS).filter(m => m.dir !== 0), extra = PM_QUALITY.concat(PM_PHYS).filter(m => m.dir === 0);
   root.innerHTML = `<div class="seg-ctrl">${seg}</div><div class="prog-sub">${sub}</div>${verdict}
-    <div class="section-title">🌊 Calidad de pilotaje</div><div class="pm-grid">${PM_QUALITY.map(m => metricCard(m, W, chartBks, mode)).join('')}</div>
-    <div class="section-title">⚡ Velocidad y fisiología</div><div class="pm-grid">${PM_PHYS.map(m => metricCard(m, W, chartBks, mode)).join('')}</div>
-    <div class="section-title">🏁 Evolución por pista · ${winTxt}</div>
-    <details class="idx-note"><summary>¿Cómo se calcula el índice?</summary>Índice = ${Math.round(INDEX_W.speed * 100)}% velocidad de la pasada vs tu mejor pasada en esa pista + ${Math.round(INDEX_W.flow * 100)}% Flow de la salida vs tu mejor Flow (menor = mejor). 100 = mejor pasada con tu mejor Flow. Garmin entrega un solo Flow por salida, no por sendero, así que es una aproximación. La flecha compara tus últimas pasadas (hasta 3) vs las 3 anteriores.</details>
-    ${trailCards(trails)}`;
+    <div class="section-title">⚖️ Comparar dos períodos</div><div id="cmp-root"></div>
+    <div class="section-title">🏁 Tus pistas · ${winTxt}</div>
+    <details class="idx-note"><summary>¿Cómo se calcula?</summary>Cada pasada recibe un índice: ${Math.round(INDEX_W.speed * 100)}% velocidad vs tu mejor pasada en esa pista + ${Math.round(INDEX_W.flow * 100)}% Flow de la salida (menor = mejor). La barra compara tus últimas pasadas (hasta 3) con las 3 anteriores. Garmin da un solo Flow por salida, así que es aproximado.</details>
+    ${trailCards(trails)}
+    <div class="section-title">🚀 Pilotaje y velocidad</div>
+    <div class="prog-legend"><span><i class="lg up"></i>mejor que el período anterior</span><span><i class="lg dn"></i>peor</span><span>★ tu mejor</span><span>barra clara = período en curso · toca una barra para ver el detalle</span></div>
+    <div class="pm-grid">${main.map(m => metricCard(m, W, chartBks, mode)).join('')}</div>
+    <details class="more"><summary>Más datos (solo informativos): ${extra.map(m => m.label).join(', ')}</summary><div class="pm-grid" style="margin-top:12px">${extra.map(m => metricCard(m, W, chartBks, mode)).join('')}</div></details>`;
   bindCharts();
+  renderCompare();
+}
+
+/* ══ COMPARAR DOS PERÍODOS (A vs B, elegidos por ti) ══ */
+function setCmp(which, key) { PROG['cmp' + which] = key; renderCompare(); }
+function cmpPreset() { PROG.cmpA = PROG.cmpB = null; renderCompare(); }
+function renderCompare() {
+  const el = document.getElementById('cmp-root'); if (!el) return;
+  const mode = PROG.mode;
+  if (mode === 'ride') { el.innerHTML = '<div class="prog-sub" style="margin-top:0">Para comparar períodos elige Semanal, Mensual o Anual arriba.</div>'; return; }
+  const bks = (PROG.all || []).filter(b => b.rides.length);
+  if (bks.length < 2) { el.innerHTML = '<div class="prog-sub" style="margin-top:0">Necesitas al menos 2 períodos con salidas para comparar.</div>'; return; }
+  const keyOf = b => String(b.start.getTime());
+  if (!bks.some(b => keyOf(b) === PROG.cmpA)) PROG.cmpA = keyOf(bks[bks.length - 1]);
+  if (!bks.some(b => keyOf(b) === PROG.cmpB)) PROG.cmpB = keyOf(bks[bks.length - 2]);
+  const A = bks.find(b => keyOf(b) === PROG.cmpA), B = bks.find(b => keyOf(b) === PROG.cmpB);
+  const opts = sel => bks.slice().reverse().map(b => `<option value="${keyOf(b)}"${keyOf(b) === sel ? ' selected' : ''}>${esc(b.long)}${b.complete ? '' : ' (actual)'} · ${b.rides.length} sal.</option>`).join('');
+  const nm = { week: 'semana', month: 'mes', year: 'año' }[mode];
+
+  const sum = (rs, f) => rs.reduce((t, r) => t + (f(r) || 0), 0);
+  const rowsDef = [...PM_QUALITY, ...PM_PHYS].map(m => ({ label: m.label, dec: m.dec, unit: m.unit, dir: m.dir, a: aggMetric(m, A.rides), b: aggMetric(m, B.rides) }));
+  rowsDef.push({ label: 'Salidas', dec: 0, unit: '', dir: 0, a: A.rides.length, b: B.rides.length });
+  rowsDef.push({ label: 'Distancia total', dec: 0, unit: ' km', dir: 0, a: sum(A.rides, r => r.act.distance) / 1000, b: sum(B.rides, r => r.act.distance) / 1000 });
+  rowsDef.push({ label: 'Desnivel +', dec: 0, unit: ' m', dir: 0, a: sum(A.rides, r => r.act.elevationGain), b: sum(B.rides, r => r.act.elevationGain) });
+  const metricRows = rowsDef.map(r => {
+    const f = v => v == null ? '—' : v.toFixed(r.dec) + r.unit;
+    const mx = Math.max(r.a || 0, r.b || 0) || 1;
+    const d = (r.a != null && r.b) ? (r.a - r.b) / r.b * 100 : null;
+    const cls = d == null || r.dir === 0 ? 'nt' : (d * r.dir > 0 ? 'up' : 'dn');
+    const txt = d == null ? '—' : Math.abs(d) < 0.05 ? '＝' : (r.dir === 0 ? '' : (cls === 'up' ? '🟢 ' : '🔴 ')) + (d > 0 ? '+' : '−') + Math.abs(d).toFixed(1) + '%';
+    return `<div class="cp-row"><div class="cp-lbl">${r.label}</div>
+      <div class="cp-cell"><b>${f(r.a)}</b><div class="cp-bar"><i class="a" style="width:${((r.a || 0) / mx * 100).toFixed(0)}%"></i></div></div>
+      <div class="cp-cell"><b>${f(r.b)}</b><div class="cp-bar"><i class="b" style="width:${((r.b || 0) / mx * 100).toFixed(0)}%"></i></div></div>
+      <div class="cp-diff ${cls}">${txt}</div></div>`;
+  }).join('');
+
+  // pistas en común: mejor tiempo de cada período
+  const best = bk => { const o = {}; bk.rides.forEach(r => (r.act.segments || []).forEach(sg => { if (sg.seconds == null) return; const k = canonTrail(sg.name); if (!k) return; if (!o[k] || sg.seconds < o[k].sec) o[k] = { sec: sg.seconds, name: sg.name }; })); return o; };
+  const bA = best(A), bB = best(B);
+  const common = Object.keys(bA).filter(k => bB[k]).map(k => ({ name: trailDisplayName(k, bA[k].name), a: bA[k].sec, b: bB[k].sec, d: bA[k].sec - bB[k].sec })).sort((x, y) => x.d - y.d);
+  const onlyOne = new Set([...Object.keys(bA), ...Object.keys(bB)]).size - common.length;
+  const trailRows = common.length ? common.map(t => {
+    const cls = t.d < 0 ? 'up' : (t.d > 0 ? 'dn' : 'nt');
+    const txt = t.d === 0 ? '＝ igual' : (t.d < 0 ? '🟢 −' : '🔴 +') + fmtSec(t.d);
+    return `<div class="cp-row"><div class="cp-lbl">${esc(t.name)}</div><div class="cp-cell"><b>${formatTime(Math.round(t.a))}</b></div><div class="cp-cell"><b>${formatTime(Math.round(t.b))}</b></div><div class="cp-diff ${cls}">${txt}</div></div>`;
+  }).join('') : '<div class="prog-sub" style="margin:8px 0">No hay pistas con pasadas en ambos períodos.</div>';
+
+  el.innerHTML = `<div class="cp-pick">
+      <label><span class="cp-tag a">A</span><select onchange="setCmp('A',this.value)">${opts(PROG.cmpA)}</select></label>
+      <label><span class="cp-tag b">B</span><select onchange="setCmp('B',this.value)">${opts(PROG.cmpB)}</select></label>
+      <button class="btn-save" style="background:var(--accent2)" onclick="cmpPreset()">${nm} actual vs anterior</button></div>
+    <div class="cp-card">
+      <div class="cp-row cp-head"><div></div><div class="cp-cell"><span class="cp-tag a">A</span> ${esc(A.long)}</div><div class="cp-cell"><span class="cp-tag b">B</span> ${esc(B.long)}</div><div class="cp-diff">A vs B</div></div>
+      ${metricRows}
+      <div class="cp-sec">Pistas en ambos períodos · mejor tiempo${onlyOne ? ' <small>(' + onlyOne + ' pista' + (onlyOne === 1 ? '' : 's') + ' solo en uno)</small>' : ''}</div>
+      ${trailRows}
+    </div>
+    <div class="prog-sub" style="margin-top:8px">🟢/🔴 compara A contra B (B es la base). Distancia, desnivel y salidas son informativos: dependen de cuántas veces saliste. Un período en curso puede estar incompleto.</div>`;
 }
 
 /* ══════════════════════════════════════════════
