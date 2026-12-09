@@ -242,11 +242,13 @@
   .rk-sub b { color: var(--text2); font-weight: 600; }
   .park-name { font-size: 0.98rem; font-weight: 700; padding: 10px 0 4px; }
   .th-select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); font-family: 'Inter', sans-serif; font-size: 0.88rem; color: var(--text); }
+  .th-grp { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 0 8px; border-left: 1px dashed var(--border); } .th-grp:first-child { border-left: none; padding-left: 0; }
+  .th-bars { display: flex; gap: 4px; align-items: flex-end; } .th-glbl { font-size: 0.68rem; font-weight: 600; color: var(--text2); text-align: center; white-space: nowrap; }
   .th-chart { display: flex; gap: 8px; align-items: flex-end; overflow-x: auto; padding: 4px 2px 6px; min-height: 150px; }
   .th-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-width: 40px; }
-  .th-bar { width: 30px; border-radius: 6px 6px 0 0; background: var(--muted); } .th-bar.up { background: var(--green); } .th-bar.dn { background: var(--red); }
+  .th-bar { width: 26px; border-radius: 6px 6px 0 0; background: var(--muted); } .th-bar.up { background: var(--green); } .th-bar.dn { background: var(--red); }
   .th-bar.best { box-shadow: 0 0 0 2px #d4a017; }
-  .th-val { font-family: 'DM Mono', monospace; font-size: 0.66rem; font-weight: 600; } .th-lbl { font-size: 0.6rem; color: var(--muted); text-align: center; white-space: nowrap; }
+  .th-val { white-space: nowrap; font-family: 'DM Mono', monospace; font-size: 0.66rem; font-weight: 600; } .th-lbl { font-size: 0.6rem; color: var(--muted); text-align: center; white-space: nowrap; }
   .th-gap { font-size: 0.58rem; color: var(--muted); text-align: center; height: 28px; opacity: 0.7; }
   .pk-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--bg2); }
   .pk-row:last-child { border-bottom: none; }
@@ -1354,43 +1356,45 @@ function trailPasses(bucketRides, k) {
   bucketRides.forEach(r => (r.act.segments || []).forEach(sg => { if (sg.seconds != null && canonTrail(sg.name) === k) out.push({ date: r.date, sec: sg.seconds }); }));
   return out.sort((x, y) => x.date - y.date);
 }
-function setTrailSel(k) { PROG.trailSel = k; PROG.thBucket = null; thRender(); }
-function setThBucket(v) { PROG.thBucket = +v; thRender(); }
+function setTrailSel(k) { PROG.trailSel = k; thRender(); }
 function thRender() { const el = document.getElementById('th-root'); if (el) el.innerHTML = thInner(progressRides(), PROG.mode); }
 function thInner(rides, mode) {
   const L = trailList(rides);
   if (!PROG.trailSel || !L.some(t => t.k === PROG.trailSel)) PROG.trailSel = L.slice().sort((a, b) => b.n - a.n)[0].k;
   const k = PROG.trailSel;
   const trailSel = `<select class="th-select" onchange="setTrailSel(this.value)">${L.map(t => `<option value="${esc(t.k)}"${t.k === k ? ' selected' : ''}>${esc(t.name)} · ${t.n}×</option>`).join('')}</select>`;
-  let passes, perSel = '', title;
-  if (mode === 'ride') {
-    passes = trailPasses(rides, k).slice(-30); title = 'Cada barra es una de tus últimas 30 bajadas (desliza si son muchas)';
-  } else {
-    const bks = buildBuckets(rides, mode).map(b => Object.assign({}, b, { P: trailPasses(b.rides, k) })).filter(b => b.P.length);
-    if (!bks.length) return trailSel + '<div class="prog-sub" style="margin-top:8px">Sin pasadas de esta pista.</div>';
-    let cur = bks.find(b => +b.start === PROG.thBucket) || bks[bks.length - 1];
-    PROG.thBucket = +cur.start;
-    perSel = `<select class="th-select" style="margin-top:8px" onchange="setThBucket(this.value)">${bks.slice().reverse().map(b => `<option value="${+b.start}"${b === cur ? ' selected' : ''}>${esc(b.long)}${b.complete ? '' : ' · actual'} · ${b.P.length} bajada${b.P.length === 1 ? '' : 's'}</option>`).join('')}</select>`;
-    passes = cur.P; title = 'Cada barra es una bajada ' + (mode === 'week' ? 'de la semana' : mode === 'month' ? 'del mes' : 'del año') + ' (desliza si son muchas)';
+  // Grupos: todas las bajadas a la vez, agrupadas por período (semana / mes / año). Histórico = un solo grupo.
+  let groups;
+  if (mode === 'ride') groups = [{ label: 'Últimas 30 bajadas', P: trailPasses(rides, k).slice(-30) }];
+  else {
+    let bks = buildBuckets(rides, mode);
+    if (mode === 'week') bks = bks.slice(-12);
+    groups = bks.map(b => ({ label: b.label, P: trailPasses(b.rides, k) })).filter(g => g.P.length);
   }
-  const secs = passes.map(p => p.sec), best = Math.min(...secs), worst = Math.max(...secs), avg = secs.reduce((a, c) => a + c, 0) / secs.length;
+  const all = [].concat(...groups.map(g => g.P));
+  if (!all.length) return trailSel + '<div class="prog-sub" style="margin-top:8px">Sin pasadas de esta pista en este rango.</div>';
+  const secs = all.map(p => p.sec), best = Math.min(...secs), worst = Math.max(...secs), avg = secs.reduce((a, c) => a + c, 0) / secs.length;
   let prev = null;
-  const cols = passes.map(p => {
-    const h = Math.round(24 + (worst > best ? (p.sec - best) / (worst - best) : 0) * 86);
-    const cls = prev == null ? 'nt' : (p.sec < prev - 0.5 ? 'up' : (p.sec > prev + 0.5 ? 'dn' : 'nt'));
-    prev = p.sec;
-    return `<div class="th-col"><div class="th-val">${formatTime(Math.round(p.sec))}</div><div class="th-bar ${cls}${p.sec === best ? ' best' : ''}" style="height:${h}px"></div><div class="th-lbl">${p.date.getDate()} ${MESES[p.date.getMonth()]}</div></div>`;
+  const chart = groups.map(g => {
+    const bars = g.P.map(p => {
+      const h = Math.round(24 + (worst > best ? (p.sec - best) / (worst - best) : 0) * 86);
+      const cls = prev == null ? 'nt' : (p.sec < prev - 0.5 ? 'up' : (p.sec > prev + 0.5 ? 'dn' : 'nt'));
+      prev = p.sec;
+      return `<div class="th-col"><div class="th-val">${formatTime(Math.round(p.sec))}</div><div class="th-bar ${cls}${p.sec === best ? ' best' : ''}" style="height:${h}px"></div><div class="th-lbl">${p.date.getDate()}/${p.date.getMonth() + 1}</div></div>`;
+    }).join('');
+    return `<div class="th-grp"><div class="th-bars">${bars}</div><div class="th-glbl">${esc(g.label)}</div></div>`;
   }).join('');
-  const n = passes.length, last = passes[n - 1], bf = n > 1 ? passes[n - 2] : null, dl = bf ? (bf.sec - last.sec) / bf.sec * 100 : null;
+  const n = all.length, last = all[n - 1], bf = n > 1 ? all[n - 2] : null, dl = bf ? (bf.sec - last.sec) / bf.sec * 100 : null;
   const sum = `<b>${n}</b> bajada${n === 1 ? '' : 's'} · Mejor <b>${formatTime(Math.round(best))}</b> · Promedio <b>${formatTime(Math.round(avg))}</b> · Última <b>${formatTime(Math.round(last.sec))}</b>` + (dl == null ? '' : ` <span class="${Math.abs(dl) < 0.05 ? 'nt' : (dl > 0 ? 'up' : 'dn')}">(${Math.abs(dl) < 0.05 ? '＝ igual que la anterior' : (dl > 0 ? '▲ ' : '▼ ') + Math.abs(dl).toFixed(1) + '% vs la anterior'})</span>`);
-  return `${trailSel}${perSel}<div class="prog-sub" style="margin:10px 0">${sum}</div>
-    <div class="th-chart">${cols}</div>
-    <div class="prog-sub" style="margin-top:6px">${title}. <b>Más baja = menos tiempo = más rápido</b>. 🟢 más rápida que la bajada anterior · 🔴 más lenta · borde dorado = la mejor de este gráfico.</div>`;
+  const ventana = mode === 'week' ? 'las últimas 12 semanas' : mode === 'month' ? 'todos los meses' : mode === 'year' ? 'todos los años' : 'tus últimas 30 bajadas';
+  return `${trailSel}<div class="prog-sub" style="margin:10px 0">${sum}</div>
+    <div class="th-chart">${chart}</div>
+    <div class="prog-sub" style="margin-top:6px">Cada barra es <b>una bajada</b>, agrupadas por ${mode === 'week' ? 'semana' : mode === 'month' ? 'mes' : mode === 'year' ? 'año' : 'orden de fecha'} (${ventana}; desliza si son muchas). <b>Más baja = menos tiempo = más rápida</b>. 🟢 más rápida que la bajada anterior · 🔴 más lenta · borde dorado = la mejor de todas.</div>`;
 }
 function trailHistory(rides, mode) { return trailList(rides).length ? `<div id="th-root">${thInner(rides, mode)}</div>` : ''; }
 
 /* ── Render principal ── */
-function setProgressMode(m) { PROG.mode = m; PROG.thBucket = null; PROG.cmpA = PROG.cmpB = null; renderProgress(); }
+function setProgressMode(m) { PROG.mode = m; PROG.cmpA = PROG.cmpB = null; renderProgress(); }
 function renderProgress() {
   const root = document.getElementById('progress-root');
   if (!root || !STATE.garminData?.activities) return;
