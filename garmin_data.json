@@ -1,6 +1,80 @@
 {
-  "lastSync": "2026-12-05T12:50:56.522348",
+  "lastSync": "2026-12-09T12:52:14.307625",
   "activities": [
+    {
+      "activityId": 25342677698,
+      "activityName": "\ud83c\udf51",
+      "startTimeLocal": "2026-12-09T09:51:30.0",
+      "distance": 13265.67,
+      "duration": 5328.517,
+      "movingDuration": 3566.0,
+      "elevationGain": 530.0,
+      "elevationLoss": 563.0,
+      "avgSpeed": 2.490000009536743,
+      "maxSpeed": 12.857999801635742,
+      "avgHR": 102.0,
+      "maxHR": 162.0,
+      "calories": 483.0,
+      "avgTemperature": 17.303740416273904,
+      "locationName": "Lo Barnechea",
+      "mtbDynamics": {
+        "grit": 58.65937423706055,
+        "avgFlow": 4.851325988769531,
+        "jumpCount": 60,
+        "waterEstimated": 651.0,
+        "avgRespirationRate": 21.309999465942383,
+        "trainingEffect": 2.5,
+        "anaerobicTrainingEffect": 2.0,
+        "trainingEffectLabel": "AEROBIC_BASE",
+        "activityTrainingLoad": 55.149078369140625,
+        "avgEbikeAssistLevelPercent": 0.0,
+        "eBikeBatteryUsage": 50,
+        "eBikeBatteryRemaining": 48,
+        "locationName": "Lo Barnechea",
+        "maxSpeed": 12.857999801635742
+      },
+      "segments": [
+        {
+          "name": "Cebolla Trail",
+          "seconds": 120.0,
+          "passes": 1,
+          "dist_m": 681,
+          "start_t": 1796835280.0,
+          "end_t": 1796835400.0
+        },
+        {
+          "name": "La Bala",
+          "seconds": 86.0,
+          "passes": 2,
+          "dist_m": 718,
+          "start_t": 1796836007.0,
+          "end_t": 1796836093.0
+        },
+        {
+          "name": "Lomo Vetado",
+          "seconds": 366.0,
+          "passes": 1,
+          "dist_m": 2743,
+          "start_t": 1796834342.0,
+          "end_t": 1796834708.0
+        },
+        {
+          "name": "Los Saltos",
+          "seconds": 72.0,
+          "passes": 1,
+          "dist_m": 403,
+          "start_t": 1796835165.0,
+          "end_t": 1796835256.0
+        }
+      ],
+      "maxSpeedTrail": "Lomo Vetado",
+      "bestJump": {
+        "score": 157,
+        "hangTime": 0.672,
+        "speed": 41.9,
+        "distance": 7.82
+      }
+    },
     {
       "activityId": 25300823870,
       "activityName": "\ud83c\udf51",
@@ -223,18 +297,8 @@
       "activityId": 25142860669,
       "activityName": "\ud83c\udf51",
       "startTimeLocal": "2026-11-20T09:42:23.0",
-      "distance": 18445.18,
-      "duration": 9630.676,
-      "movingDuration": 5026.0,
+      "distance": 18445.1796875,
       "elevationGain": 817.0,
-      "elevationLoss": 836.0,
-      "avgSpeed": 1.9149999618530273,
-      "maxSpeed": 12.998000144958496,
-      "avgHR": 119.0,
-      "maxHR": 164.0,
-      "calories": 1008.0,
-      "avgTemperature": 23.396974709148598,
-      "locationName": "Lo Barnechea",
       "mtbDynamics": {
         "grit": 87.7734375,
         "avgFlow": 4.439182758331299,
@@ -285,7 +349,16 @@
           "end_t": 1795196709.0
         }
       ],
-      "maxSpeedTrail": "Gringo Durazno",
+      "maxSpeed": 12.998000144958496,
+      "avgSpeed": 1.9149999618530273,
+      "elevationLoss": 836.0,
+      "duration": 9630.676,
+      "movingDuration": 5026.0,
+      "avgHR": 119.0,
+      "maxHR": 164.0,
+      "calories": 1008.0,
+      "avgTemperature": 23.396974709148598,
+      "locationName": "Lo Barnechea",
       "bestJump": {
         "score": 155,
         "hangTime": 0.704,
@@ -3114,19 +3187,19 @@
     }
   ],
   "latestDynamics": {
-    "grit": 97.0875015258789,
-    "avgFlow": 3.897608757019043,
-    "jumpCount": 86,
-    "waterEstimated": 918.0,
-    "avgRespirationRate": 24.139999389648438,
+    "grit": 58.65937423706055,
+    "avgFlow": 4.851325988769531,
+    "jumpCount": 60,
+    "waterEstimated": 651.0,
+    "avgRespirationRate": 21.309999465942383,
     "trainingEffect": 2.5,
-    "anaerobicTrainingEffect": 0.6000000238418579,
+    "anaerobicTrainingEffect": 2.0,
     "trainingEffectLabel": "AEROBIC_BASE",
-    "activityTrainingLoad": 41.73075866699219,
+    "activityTrainingLoad": 55.149078369140625,
     "avgEbikeAssistLevelPercent": 0.0,
-    "eBikeBatteryUsage": 89,
-    "eBikeBatteryRemaining": 9,
+    "eBikeBatteryUsage": 50,
+    "eBikeBatteryRemaining": 48,
     "locationName": "Lo Barnechea",
-    "maxSpeed": 13.194000244140627
+    "maxSpeed": 12.857999801635742
   }
 }
