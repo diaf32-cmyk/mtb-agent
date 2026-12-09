@@ -240,7 +240,6 @@
   .rk-empty { padding: 14px 0; font-size: 0.8rem; color: var(--muted); }
   .rk-parts { display: flex; gap: 14px; flex-wrap: wrap; font-weight: 600; } .rk-parts .up { color: var(--green); } .rk-parts .dn { color: var(--red); } .rk-parts .nt { color: var(--muted); }
   .rk-sub b { color: var(--text2); font-weight: 600; }
-  .park-name { font-size: 0.98rem; font-weight: 700; padding: 10px 0 4px; }
   .rk-legend { display: flex; justify-content: space-between; font-size: 0.64rem; color: var(--muted); margin: 0 0 8px; font-family: 'DM Mono', monospace; }
   .rk-legend .up, .rk-fill.up { color: var(--green); } .rk-legend .dn { color: var(--red); }
   .rk-list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 16px; box-shadow: var(--shadow); }
@@ -1321,72 +1320,129 @@ function deltaClass(m, delta) { return delta == null || m.dir === 0 ? 'nt' : (de
 const arrow = d => d == null ? '—' : (Math.abs(d) < 0.05 ? '＝ 0.0%' : (d > 0 ? '▲ +' : '▼ −') + Math.abs(d).toFixed(1) + '%');
 const fmtSec = x => { const a = Math.abs(Math.round(x)); return a >= 60 ? Math.floor(a / 60) + 'm ' + String(a % 60).padStart(2, '0') + 's' : a + 's'; };
 
-/* ── Parques reales (agrupados por tus pistas) ──
-   Para agregar una pista nueva a un parque, súmala a su lista (el nombre como sale en tus segmentos).
-   Una salida sin pistas detectadas se asigna por el nombre de la actividad o, si no, por la comuna de Garmin. */
-const PARQUES = {
-  'El Durazno':    ['Gringo Durazno', 'Mampato Durazno', 'Parecero', 'Cebolla Trail', 'Bajada Calibre 12', 'Rock and roll', 'Starwars', 'Papaya', 'Lomo Vetado', 'XL', 'La Bala', 'Los Saltos', 'La Virgen'],
-  'Las Varas':     ['Águila', 'Lomaechá'],
-  'Guayguay':      ['Don Julio', 'Litre', 'Bosque Grande', 'La Vaca', 'Monolito', 'Minero'],
-  'Manquehue':     ['Pink Floyd', 'DH Clásico', 'La Cruz'],
-  'San Cristóbal': ['Torre 5', 'Ciruelo Line', 'RockGarden Piramide']
-};
-const PARQUE_PALABRAS = [[/varas/i, 'Las Varas'], [/sancri|san ?crist/i, 'San Cristóbal'], [/manquehue/i, 'Manquehue'], [/guay/i, 'Guayguay'], [/durazno|🍑/i, 'El Durazno']];
-let PARK_OF = null;
-function parkOfRide(r) {
-  if (!PARK_OF) { PARK_OF = {}; Object.entries(PARQUES).forEach(([p, l]) => l.forEach(n => { PARK_OF[canonTrail(n)] = p; })); }
-  const cnt = {};
-  (r.act.segments || []).forEach(sg => { const p = PARK_OF[canonTrail(sg.name)]; if (p) cnt[p] = (cnt[p] || 0) + 1; });
-  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
-  if (top) return top[0];
-  const nm = r.act.activityName || '';
-  for (const [re, p] of PARQUE_PALABRAS) if (re.test(nm)) return p;
-  return r.act.locationName || r.act.mtbDynamics?.locationName || 'Otros';
+/* ── Barras: verde = mejor que el período anterior, rojo = peor, gris = informativo ── */
+function chartHTML(id, m, bks, mode) {
+  const vals = bks.map(b => aggMetric(m, b.rides));
+  const nn = vals.filter(v => v != null);
+  if (nn.length < 2) return '<div class="pm-empty">Aún sin suficientes períodos para comparar</div>';
+  const W = 320, H = 124, T = 18, B = 18, n = vals.length;
+  const lo = Math.min(...nn), hi = Math.max(...nn), rng = (hi - lo) || 1;
+  const floor = lo - rng * 0.6;                      // base recortada para que se noten las diferencias
+  const slot = (W - 8) / n, bw = Math.min(slot * 0.72, 28), Hh = H - T - B;
+  const hOf = v => 4 + (v - floor) / (hi - floor) * (Hh - 4);
+  const bestV = m.dir > 0 ? hi : (m.dir < 0 ? lo : null);
+  let lastI = n - 1; while (vals[lastI] == null) lastI--;
+  const cx = vals.map((_, i) => 4 + i * slot + slot / 2);
+  let s = `<rect class="cur" y="${T - 6}" width="${slot.toFixed(1)}" height="${H - T - B + 6}" fill="var(--bg2)" rx="3" style="display:none"/>`;
+  let prev = null, starDone = false;
+  vals.forEach((v, i) => {
+    const x = cx[i] - bw / 2;
+    if (v == null) { s += `<rect x="${x.toFixed(1)}" y="${H - B - 2}" width="${bw.toFixed(1)}" height="2" fill="var(--border)"/>`; return; }
+    let col = 'var(--muted)';
+    if (m.dir !== 0 && prev != null) col = (v - prev) * m.dir > 0 ? 'var(--green)' : ((v - prev) * m.dir < 0 ? 'var(--red)' : 'var(--muted)');
+    else if (m.dir !== 0) col = 'var(--bg3)';
+    const h = hOf(v), op = bks[i].complete ? (m.dir === 0 ? 0.55 : 0.9) : 0.4;
+    s += `<rect x="${x.toFixed(1)}" y="${(H - B - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2.5" fill="${col}" opacity="${op}"/>`;
+    const isBest = bestV != null && v === bestV && !starDone; if (isBest) starDone = true;
+    if (n <= 9 || i === lastI || isBest)
+      s += `<text x="${cx[i].toFixed(1)}" y="${(H - B - h - 4).toFixed(1)}" text-anchor="middle" font-size="${isBest ? 9.5 : 8.5}" font-weight="${isBest ? 700 : 400}" fill="${isBest ? 'var(--text)' : 'var(--text2)'}" font-family="DM Mono,monospace">${isBest ? '★' : ''}${v.toFixed(m.dec)}</text>`;
+    prev = v;
+  });
+  const idxs = n <= 9 ? vals.map((_, i) => i) : [0, Math.floor((n - 1) / 2), n - 1];
+  idxs.forEach(i => { s += `<text x="${cx[i].toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="8.5" fill="var(--muted)" font-family="DM Mono,monospace">${esc(bks[i].label)}</text>`; });
+  const text = i => `${bks[i].long}${bks[i].complete ? '' : ' (en curso)'}: ${fmtM(m, vals[i])} · ${bks[i].rides.length} salida${bks[i].rides.length === 1 ? '' : 's'}`;
+  CHARTS[id] = { xs: cx, vals, text, slot };
+  return `<div class="pchart" data-cid="${id}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m.label)}">${s}</svg><div class="pm-readout">${esc(text(lastI))}</div></div>`;
 }
-function parkStats(rs) {
-  if (!rs.length) return null;
-  const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
-  const fl = rs.map(r => r.flow).filter(x => x != null), ms = rs.map(r => r.maxSpeed).filter(x => x != null), sp = [];
-  rs.forEach(r => (r.act.segments || []).forEach(sg => { if (sg.dist_m && sg.seconds) sp.push(sg.dist_m / 1000 / (sg.seconds / 3600)); }));
-  return { n: rs.length, km: rs.reduce((t, r) => t + (r.act.distance || 0), 0) / 1000, flowAvg: mean(fl), flowBest: fl.length ? Math.min(...fl) : null,
-           vHi: ms.length ? Math.max(...ms) : null, vLo: ms.length ? Math.min(...ms) : null, vTr: mean(sp) };
+function bindCharts() {
+  document.querySelectorAll('#progress-root .pchart').forEach(el => {
+    const C = CHARTS[el.dataset.cid], svg = el.querySelector('svg'), ro = el.querySelector('.pm-readout'), cur = svg.querySelector('.cur');
+    if (!C) return;
+    const h = ev => {
+      const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 320;
+      let best = -1, bd = 1e9;
+      C.xs.forEach((xx, i) => { if (C.vals[i] == null) return; const d = Math.abs(xx - x); if (d < bd) { bd = d; best = i; } });
+      if (best < 0) return;
+      cur.setAttribute('x', C.xs[best] - C.slot / 2); cur.style.display = '';
+      ro.textContent = C.text(best);
+    };
+    el.addEventListener('pointermove', h); el.addEventListener('click', h);
+  });
 }
-const PARK_ROWS = [
-  { k: 'n',        label: 'Salidas',            dec: 0, unit: '',      dir: 0 },
-  { k: 'km',       label: 'Distancia total',    dec: 0, unit: ' km',   dir: 0 },
-  { k: 'flowAvg',  label: 'Flow promedio',      dec: 2, unit: '',      dir: -1 },
-  { k: 'flowBest', label: 'Mejor Flow',         dec: 2, unit: '',      dir: -1 },
-  { k: 'vHi',      label: 'Vel. máx. más alta', dec: 1, unit: ' km/h', dir: 1 },
-  { k: 'vLo',      label: 'Vel. máx. más baja', dec: 1, unit: ' km/h', dir: 1 },
-  { k: 'vTr',      label: 'Vel. media en pistas', dec: 1, unit: ' km/h', dir: 1 }
-];
-function cpRow(label, a, b, dec, unit, dir) {
-  const f = v => v == null ? '—' : v.toFixed(dec) + unit;
-  const mx = Math.max(a || 0, b || 0) || 1;
-  const d = (a != null && b) ? (a - b) / b * 100 : null;
-  const cls = d == null || dir === 0 ? 'nt' : (d * dir > 0 ? 'up' : 'dn');
-  let txt = '—';
-  if (d != null) txt = Math.abs(d) < 0.05 ? '＝' : (dir === 0 ? '' : (cls === 'up' ? '🟢 ' : '🔴 ')) + (d > 0 ? '+' : '−') + Math.abs(d).toFixed(1) + '%';
-  else if (a != null && b == null) txt = 'solo A'; else if (b != null && a == null) txt = 'solo B';
-  return `<div class="cp-row"><div class="cp-lbl">${label}</div>
-    <div class="cp-cell"><b>${f(a)}</b><div class="cp-bar"><i class="a" style="width:${((a || 0) / mx * 100).toFixed(0)}%"></i></div></div>
-    <div class="cp-cell"><b>${f(b)}</b><div class="cp-bar"><i class="b" style="width:${((b || 0) / mx * 100).toFixed(0)}%"></i></div></div>
-    <div class="cp-diff ${cls}">${txt}</div></div>`;
+
+function metricCard(m, W, chartBks, mode) {
+  const c = compare(m, W);
+  let chip, cls = deltaClass(m, c.delta);
+  if (c.delta == null) chip = 'sin período previo';
+  else if (m.dir === 0) chip = '⚪ ' + arrow(c.delta) + ' · informativo';
+  else if (Math.abs(c.delta) < 0.05) chip = '＝ Igual';
+  else chip = (cls === 'up' ? '🟢 Mejoró ' : '🔴 Retrocedió ') + arrow(c.delta).replace(/^[▲▼] ?/, '');
+  const baseTxt = c.base != null ? 'tu promedio previo: ' + fmtM(m, c.base) : '';
+  return `<div class="pm-card">
+    <div class="pm-label">${m.label} <span class="pm-hint">· ${m.hint}</span></div>
+    <div class="pm-row"><div class="pm-value">${fmtM(m, c.cur)}</div><div class="pm-chip ${cls}">${chip}</div></div>
+    <div class="pm-base">${baseTxt}</div>
+    ${chartHTML('c-' + m.id, m, chartBks, mode)}
+  </div>`;
 }
-function parksHTML(A, B) {
-  const g = bk => { const o = {}; bk.rides.forEach(r => { (o[parkOfRide(r)] = o[parkOfRide(r)] || []).push(r); }); return o; };
-  const gA = g(A), gB = g(B);
-  const names = [...new Set([...Object.keys(gA), ...Object.keys(gB)])].sort((x, y) => ((gB[y] || []).length + (gA[y] || []).length) - ((gB[x] || []).length + (gA[x] || []).length));
-  const cards = names.map(p => {
-    const a = parkStats(gA[p] || []), b = parkStats(gB[p] || []);
-    return `<div class="cp-card" style="margin-bottom:12px">
-      <div class="park-name">🌲 ${esc(p)}</div>
-      <div class="cp-row cp-head"><div></div><div class="cp-cell"><span class="cp-tag a">A</span> ${a ? a.n + ' salida' + (a.n === 1 ? '' : 's') : 'sin salidas'}</div><div class="cp-cell"><span class="cp-tag b">B</span> ${b ? b.n + ' salida' + (b.n === 1 ? '' : 's') : 'sin salidas'}</div><div class="cp-diff">A vs B</div></div>
-      ${PARK_ROWS.map(r => cpRow(r.label, a ? a[r.k] : null, b ? b[r.k] : null, r.dec, r.unit, r.dir)).join('')}
-    </div>`;
-  }).join('');
-  return `<div class="section-title">🌲 Por parque · A vs B</div>
-    <div class="prog-sub" style="margin-top:0">Mismos períodos A y B de arriba. <b>Vel. media en pistas</b> = promedio de velocidad en las bajadas detectadas (excluye subidas). Flow: menor = mejor.</div>${cards || '<div class="prog-sub">Sin salidas en esos períodos.</div>'}`;
+
+/* ── Pistas: índice (velocidad + Flow) ── */
+function trailProgress(rides, mode) {
+  const cutoff = mode === 'week' ? new Date(Date.now() - 84 * 864e5) : mode === 'month' ? new Date(Date.now() - 183 * 864e5) : null;
+  const flows = rides.map(r => r.flow).filter(x => x != null);
+  const minFlow = flows.length ? Math.min(...flows) : null;
+  const all = {};
+  rides.forEach(r => (r.act.segments || []).forEach(s => {
+    if (s.seconds == null) return;
+    const k = canonTrail(s.name); if (!k) return;
+    const speed = s.dist_m ? (s.dist_m / 1000) / (s.seconds / 3600) : null;
+    (all[k] = all[k] || { name: s.name, e: [] }).e.push({ date: r.date, sec: s.seconds, speed, flow: r.flow });
+  }));
+  const detMap = detectedTrailMap(), rows = [];
+  Object.keys(all).forEach(k => {
+    const T = all[k];
+    const bestSpeed = Math.max(...T.e.map(x => x.speed || 0)), bestSec = Math.min(...T.e.map(x => x.sec));
+    const idx = e => {
+      if (!e.flow || !minFlow) return null;
+      const sr = (bestSpeed > 0 && e.speed) ? e.speed / bestSpeed : bestSec / e.sec;
+      return 100 * (INDEX_W.speed * sr + INDEX_W.flow * (minFlow / e.flow));
+    };
+    const E = T.e.filter(e => !cutoff || e.date >= cutoff).sort((a, b) => a.date - b.date).map(e => Object.assign(e, { idx: idx(e) })).filter(e => e.idx != null);
+    const n = E.length; if (n < 2) return;
+    const rn = Math.min(3, Math.ceil(n / 2));
+    const recent = E.slice(n - rn), prior = E.slice(Math.max(0, n - rn - 3), n - rn);
+    const mean = (a, f) => a.reduce((s, x) => s + f(x), 0) / a.length;
+    const dIdx = (mean(recent, x => x.idx) - mean(prior, x => x.idx)) / mean(prior, x => x.idx) * 100;
+    const mR = mean(recent, x => x.sec), mP = mean(prior, x => x.sec);
+    const fR = mean(recent, x => x.flow), fP = mean(prior, x => x.flow);
+    rows.push({ fR, fP, name: trailDisplayName(k, T.name), n, last: E[n - 1], rec: effectiveRecord(k, detMap).seconds, dIdx, dSec: mR - mP, dT: (mP - mR) / mP * 100 });
+  });
+  return rows.sort((a, b) => (b.n - a.n) || a.name.localeCompare(b.name)).slice(0, 14);
+}
+function trailCards(rows) {
+  if (!rows.length) return '<div style="color:var(--muted);font-size:0.82rem;padding:16px;">Aún no hay pistas con al menos 2 pasadas en esta ventana.</div>';
+  const imp = rows.filter(r => r.dIdx > 0).sort((a, b) => b.dIdx - a.dIdx).slice(0, 5);
+  const dec = rows.filter(r => r.dIdx < 0).sort((a, b) => a.dIdx - b.dIdx).slice(0, 5);
+  const rest = rows.length - imp.length - dec.length;
+  const one = (r, up, maxAbs) => {
+    const w = Math.min(Math.abs(r.dIdx) / maxAbs * 50, 50), ds = Math.round(Math.abs(r.dSec));
+    const tCls = r.dSec < 0 ? 'up' : (r.dSec > 0 ? 'dn' : 'nt');
+    const tTxt = ds === 0 ? 'mismo tiempo' : fmtSec(ds) + (r.dSec < 0 ? ' más rápido' : ' más lento');
+    const fb = r.fR < r.fP, fe = Math.abs(r.fR - r.fP) < 0.005;
+    const fCls = fe ? 'nt' : (fb ? 'up' : 'dn');
+    const fTxt = fe ? 'Flow igual' : `Flow ${r.fP.toFixed(2)} → ${r.fR.toFixed(2)} (${fb ? 'mejor' : 'peor'})`;
+    return `<div class="rk-row"><div class="rk-name">${esc(r.name)} <small>${r.n}×</small></div>
+      <div class="rk-bar"><div class="rk-fill ${up ? 'up' : 'dn'}" style="width:${w.toFixed(1)}%"></div></div>
+      <div class="rk-val ${up ? 'up' : 'dn'}">${up ? '▲' : '▼'} ${Math.abs(r.dIdx).toFixed(1)}%</div>
+      <div class="rk-sub rk-parts"><span class="${tCls}">⏱ ${tTxt}</span><span class="${fCls}">🌊 ${fTxt}</span></div>
+      <div class="rk-sub">último ${formatTime(Math.round(r.last.sec))}${r.rec != null ? ' · récord ' + formatTime(Math.round(r.rec)) : ''}</div></div>`;
+  };
+  const maxAbs = Math.max(3, ...imp.map(r => r.dIdx), ...dec.map(r => -r.dIdx));
+  const grp = (title, list, up, empty) => `<div class="rk-title ${up ? 'up' : 'dn'}">${title}</div><div class="rk-list">${list.length ? list.map(r => one(r, up, maxAbs)).join('') : `<div class="rk-empty">${empty}</div>`}</div>`;
+  return grp('🟢 Las que más mejoraron', imp, true, 'Ninguna pista mejoró por ahora.')
+    + '<div style="height:12px"></div>'
+    + grp('🔴 Las que más bajaron', dec, false, 'Ninguna pista empeoró. 👏')
+    + (rest > 0 ? `<div class="prog-sub" style="margin-top:8px">${rest} pista${rest === 1 ? '' : 's'} más sin cambio o fuera del top 5.</div>` : '');
 }
 
 /* ── Render principal ── */
@@ -1394,15 +1450,43 @@ function setProgressMode(m) { PROG.mode = m; PROG.cmpA = PROG.cmpB = null; rende
 function renderProgress() {
   const root = document.getElementById('progress-root');
   if (!root || !STATE.garminData?.activities) return;
-  if (PROG.mode === 'ride') PROG.mode = 'week';
   const mode = PROG.mode, rides = progressRides();
-  const seg = [['week', 'Semanal'], ['month', 'Mensual'], ['year', 'Anual']]
+  const seg = [['week', 'Semanal'], ['month', 'Mensual'], ['year', 'Anual'], ['ride', 'Histórico']]
     .map(([k, t]) => `<button class="${k === mode ? 'active' : ''}" onclick="setProgressMode('${k}')">${t}</button>`).join('');
   if (!rides.length) { root.innerHTML = `<div class="seg-ctrl">${seg}</div><div style="color:var(--muted);padding:20px;font-size:0.85rem;">Sin salidas con datos desde mayo 2026.</div>`; return; }
-  PROG.all = buildBuckets(rides, mode);
-  root.innerHTML = `<div class="seg-ctrl">${seg}</div>
-    <div class="prog-sub">Elige el tipo de período y compara dos cualesquiera (A y B). Abajo ves el resumen general y luego cada parque.</div>
-    <div id="cmp-root"></div>`;
+
+  const all = buildBuckets(rides, mode);
+  PROG.all = all;
+  const chartBks = mode === 'week' ? all.slice(-20) : all;
+  const W = kpiWindows(rides, mode, all);
+  const unit = { week: 'semanas', month: 'meses', year: 'años', ride: 'bloques de 5 salidas' }[mode];
+  let sub;
+  if (mode === 'ride') sub = `Comparando tus <b>últimas 5 salidas</b> vs el promedio de los ${Math.max(W.length - 1, 0)} bloques de 5 anteriores. Gráficos: una barra por salida.`;
+  else sub = `Comparando <b>${W[0].long}</b>${W[0].complete ? '' : ' (en curso)'} vs el promedio de ${W.length > 1 ? 'los ' + (W.length - 1) + ' ' + unit + ' previos con datos' : 'ningún período previo todavía'}. Períodos sin salida aparecen como una rayita gris.`;
+
+  // veredicto en lenguaje simple
+  const DIRM = [...PM_QUALITY, ...PM_PHYS].filter(m => m.dir !== 0);
+  const better = [], worse = [];
+  DIRM.forEach(m => { const c = compare(m, W); if (c.delta != null && Math.abs(c.delta) >= 0.05) (c.delta * m.dir > 0 ? better : worse).push(m.label); });
+  const trails = trailProgress(rides, mode);
+  const tUp = trails.filter(t => t.dIdx > 0).length;
+  const verdict = `<div class="verdict">
+    <div><div class="verdict-lbl">🟢 Mejoraron</div><div class="verdict-txt">${better.length ? better.join(', ') : '—'}</div></div>
+    <div><div class="verdict-lbl">🔴 Retrocedieron</div><div class="verdict-txt">${worse.length ? worse.join(', ') : '—'}</div></div>
+    <div><div class="verdict-lbl">🏁 Pistas</div><div class="verdict-txt">${tUp} de ${trails.length} más rápidas que antes</div></div></div>`;
+
+  const winTxt = mode === 'week' ? 'últimas 12 semanas' : mode === 'month' ? 'últimos 6 meses' : 'todo desde mayo';
+  const main = PM_QUALITY.concat(PM_PHYS).filter(m => m.dir !== 0), extra = PM_QUALITY.concat(PM_PHYS).filter(m => m.dir === 0);
+  root.innerHTML = `<div class="seg-ctrl">${seg}</div><div class="prog-sub">${sub}</div>${verdict}
+    <div class="section-title">⚖️ Comparar dos períodos</div><div id="cmp-root"></div>
+    <div class="section-title">🏁 Tus pistas · ${winTxt}</div>
+    <details class="idx-note"><summary>¿Cómo se lee?</summary>El % grande es un <b>puntaje combinado</b>: ${Math.round(INDEX_W.speed * 100)}% tu velocidad en la pista + ${Math.round(INDEX_W.flow * 100)}% el Flow de la salida (menor = mejor). Compara tus últimas pasadas (hasta 3) con las 3 anteriores. Debajo ves las dos piezas por separado: <b>⏱ tiempo</b> y <b>🌊 Flow</b> (de 4.62 a 4.05 = mejor). Si una va bien y la otra mal, el puntaje queda en medio. Ojo: Garmin da un solo Flow por salida, no por pista; por eso pistas de la misma salida comparten Flow.</details>
+    ${trailCards(trails)}
+    <div class="section-title">🚀 Pilotaje y velocidad</div>
+    <div class="prog-legend"><span><i class="lg up"></i>mejor que el período anterior</span><span><i class="lg dn"></i>peor</span><span>★ tu mejor</span><span>barra clara = período en curso · toca una barra para ver el detalle</span></div>
+    <div class="pm-grid">${main.map(m => metricCard(m, W, chartBks, mode)).join('')}</div>
+    <details class="more"><summary>Más datos (solo informativos): ${extra.map(m => m.label).join(', ')}</summary><div class="pm-grid" style="margin-top:12px">${extra.map(m => metricCard(m, W, chartBks, mode)).join('')}</div></details>`;
+  bindCharts();
   renderCompare();
 }
 
@@ -1439,16 +1523,27 @@ function renderCompare() {
       <div class="cp-diff ${cls}">${txt}</div></div>`;
   }).join('');
 
+  // pistas en común: mejor tiempo de cada período
+  const best = bk => { const o = {}; bk.rides.forEach(r => (r.act.segments || []).forEach(sg => { if (sg.seconds == null) return; const k = canonTrail(sg.name); if (!k) return; if (!o[k] || sg.seconds < o[k].sec) o[k] = { sec: sg.seconds, name: sg.name }; })); return o; };
+  const bA = best(A), bB = best(B);
+  const common = Object.keys(bA).filter(k => bB[k]).map(k => ({ name: trailDisplayName(k, bA[k].name), a: bA[k].sec, b: bB[k].sec, d: bA[k].sec - bB[k].sec })).sort((x, y) => x.d - y.d);
+  const onlyOne = new Set([...Object.keys(bA), ...Object.keys(bB)]).size - common.length;
+  const trailRows = common.length ? common.map(t => {
+    const cls = t.d < 0 ? 'up' : (t.d > 0 ? 'dn' : 'nt');
+    const txt = t.d === 0 ? '＝ igual' : (t.d < 0 ? '🟢 −' : '🔴 +') + fmtSec(t.d);
+    return `<div class="cp-row"><div class="cp-lbl">${esc(t.name)}</div><div class="cp-cell"><b>${formatTime(Math.round(t.a))}</b></div><div class="cp-cell"><b>${formatTime(Math.round(t.b))}</b></div><div class="cp-diff ${cls}">${txt}</div></div>`;
+  }).join('') : '<div class="prog-sub" style="margin:8px 0">No hay pistas con pasadas en ambos períodos.</div>';
+
   el.innerHTML = `<div class="cp-pick">
       <label><span class="cp-tag a">A</span><select onchange="setCmp('A',this.value)">${opts(PROG.cmpA)}</select></label>
       <label><span class="cp-tag b">B</span><select onchange="setCmp('B',this.value)">${opts(PROG.cmpB)}</select></label>
       <button class="btn-save" style="background:var(--accent2)" onclick="cmpPreset()">${nm} actual vs anterior</button></div>
-    <div class="section-title" style="margin-top:4px">⚖️ Resumen general · A vs B</div>
     <div class="cp-card">
       <div class="cp-row cp-head"><div></div><div class="cp-cell"><span class="cp-tag a">A</span> ${esc(A.long)}</div><div class="cp-cell"><span class="cp-tag b">B</span> ${esc(B.long)}</div><div class="cp-diff">A vs B</div></div>
       ${metricRows}
+      <div class="cp-sec">Pistas en ambos períodos · mejor tiempo${onlyOne ? ' <small>(' + onlyOne + ' pista' + (onlyOne === 1 ? '' : 's') + ' solo en uno)</small>' : ''}</div>
+      ${trailRows}
     </div>
-    ${parksHTML(A, B)}
     <div class="prog-sub" style="margin-top:8px">🟢/🔴 compara A contra B (B es la base). Distancia, desnivel y salidas son informativos: dependen de cuántas veces saliste. Un período en curso puede estar incompleto.</div>`;
 }
 
