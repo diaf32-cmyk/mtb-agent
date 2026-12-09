@@ -241,6 +241,13 @@
   .rk-parts { display: flex; gap: 14px; flex-wrap: wrap; font-weight: 600; } .rk-parts .up { color: var(--green); } .rk-parts .dn { color: var(--red); } .rk-parts .nt { color: var(--muted); }
   .rk-sub b { color: var(--text2); font-weight: 600; }
   .park-name { font-size: 0.98rem; font-weight: 700; padding: 10px 0 4px; }
+  .th-select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); font-family: 'Inter', sans-serif; font-size: 0.88rem; color: var(--text); }
+  .th-chart { display: flex; gap: 8px; align-items: flex-end; overflow-x: auto; padding: 4px 2px 6px; min-height: 150px; }
+  .th-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-width: 44px; }
+  .th-bar { width: 30px; border-radius: 6px 6px 0 0; background: var(--muted); } .th-bar.up { background: var(--green); } .th-bar.dn { background: var(--red); }
+  .th-bar.best { box-shadow: 0 0 0 2px #d4a017; }
+  .th-val { font-family: 'DM Mono', monospace; font-size: 0.66rem; font-weight: 600; } .th-lbl { font-size: 0.6rem; color: var(--muted); text-align: center; white-space: nowrap; }
+  .th-gap { font-size: 0.58rem; color: var(--muted); text-align: center; height: 28px; opacity: 0.7; }
   .pk-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--bg2); }
   .pk-row:last-child { border-bottom: none; }
   .pk-name { font-size: 0.95rem; font-weight: 700; }
@@ -289,21 +296,6 @@
   .idx-note summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 
   /* AI CHAT */
-  .ai-chat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
-  .ai-chat-title { font-family: 'Inter', sans-serif; font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: 12px; }
-  .quick-qs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .quick-q { background: var(--bg2); border: 1px solid var(--border); border-radius: 100px; padding: 4px 12px; font-size: 0.72rem; color: var(--text2); cursor: pointer; transition: all 0.15s; }
-  .quick-q:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .ai-messages { min-height: 80px; max-height: 300px; overflow-y: auto; margin-bottom: 12px; }
-  .ai-msg { margin-bottom: 10px; overflow: hidden; }
-  .ai-msg-user { background: var(--accent); color: #fff; border-radius: 10px 10px 2px 10px; padding: 8px 12px; font-size: 0.82rem; float: right; clear: both; max-width: 80%; }
-  .ai-msg-bot { background: var(--bg2); border: 1px solid var(--border); border-radius: 2px 10px 10px 10px; padding: 10px 12px; font-size: 0.82rem; color: var(--text2); line-height: 1.6; float: left; clear: both; max-width: 90%; }
-  .ai-input-row { display: flex; gap: 8px; clear: both; padding-top: 4px; }
-  .ai-input { flex: 1; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; font-family: 'Inter', sans-serif; font-size: 0.82rem; color: var(--text); outline: none; }
-  .ai-input:focus { border-color: var(--accent); }
-  .ai-send { background: var(--accent); color: #fff; border: none; border-radius: var(--radius-sm); padding: 10px 16px; cursor: pointer; font-size: 0.82rem; font-weight: 600; transition: all 0.2s; }
-  .ai-send:hover { background: var(--accent2); }
-  .ai-send:disabled { opacity: 0.5; cursor: not-allowed; }
 
   /* LOADING */
   .loading { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 24px; color: var(--muted); font-size: 0.82rem; }
@@ -510,24 +502,6 @@
   <div id="progress-root"><div class="loading"><div class="spinner"></div>Cargando progreso…</div></div>
 
   <div style="height:18px"></div>
-  <!-- MEJORA 3: Chat con contexto de sesión inyectado automáticamente -->
-  <div class="ai-chat">
-    <div class="ai-chat-title">🤖 Coach de técnica enduro</div>
-    <div class="quick-qs">
-      <span class="quick-q" onclick="sendQuickQ(this)">¿Cómo mejorar en bajadas técnicas?</span>
-      <span class="quick-q" onclick="sendQuickQ(this)">¿Qué ajuste de suspensión recomiendas?</span>
-      <span class="quick-q" onclick="sendQuickQ(this)">¿Cómo frenar mejor en curvas?</span>
-      <span class="quick-q" onclick="sendQuickQ(this)">¿Cómo mejorar mi flow?</span>
-      <span class="quick-q" onclick="sendQuickQ(this)">Técnica de saltos para enduro</span>
-    </div>
-    <div class="ai-messages" id="ai-messages">
-      <div class="ai-msg"><div class="ai-msg-bot">Hola Guillermo 👋 Soy tu coach de técnica enduro. Carga una actividad para que pueda analizar tu sesión específica, o pregúntame directamente sobre pilotaje, setup o entrenamiento.</div></div>
-    </div>
-    <div class="ai-input-row">
-      <input class="ai-input" id="ai-input" placeholder="Pregunta sobre técnica, setup o tu salida..." onkeypress="if(event.key==='Enter')sendAI()">
-      <button class="ai-send" id="ai-send-btn" onclick="sendAI()">Enviar</button>
-    </div>
-  </div>
 </div>
 
 </main>
@@ -537,8 +511,6 @@ const STATE = {
   activities: [],             // actividades Garmin (desde garmin_data.json)
   selectedActivity: null,     // actividad Garmin seleccionada
   garminData: null,
-  aiHistory: [],
-  sessionCtx: null            // contexto de la sesión activa para el chat
 };
 
 const GARMIN_URL = 'https://raw.githubusercontent.com/diaf32-cmyk/mtb-agent/main/garmin_data.json';
@@ -759,7 +731,6 @@ async function loadActivity(id) {
 
   renderSegments(act);
   renderGarminComparison(act);
-  injectSessionContext(act);
 }
 
 function renderGarminDynamics(dyn, act, bestJump) {
@@ -1128,102 +1099,6 @@ function renderScoreMes(thisMonth, all) {
 }
 
 /* ══════════════════════════════════════════════
-   CHAT — contexto de sesión (Garmin)
-══════════════════════════════════════════════ */
-function injectSessionContext(act) {
-  const dyn = act.mtbDynamics || {};
-  STATE.sessionCtx = {
-    name: act.activityName || 'Salida',
-    date: new Date(act.startTimeLocal).toLocaleDateString('es-CL'),
-    dist: act.distance ? (act.distance / 1000).toFixed(1) : '—',
-    elev: act.elevationGain != null ? Math.round(act.elevationGain) : '—',
-    desc: act.elevationLoss != null ? Math.round(act.elevationLoss) : '—',
-    maxSpd: act.maxSpeed ? (act.maxSpeed * 3.6).toFixed(1) : '—',
-    avgSpd: act.avgSpeed ? (act.avgSpeed * 3.6).toFixed(1) : '—',
-    movTime: act.movingDuration ? formatTime(Math.round(act.movingDuration)) : '—',
-    flow: dyn.avgFlow ? dyn.avgFlow.toFixed(2) : null,
-    grit: dyn.grit ? dyn.grit.toFixed(1) : null,
-    jumps: dyn.jumpCount || null,
-    battery: dyn.eBikeBatteryUsage || null,
-    batteryRem: dyn.eBikeBatteryRemaining || null,
-    hr: act.avgHR ? Math.round(act.avgHR) : null,
-    load: dyn.activityTrainingLoad ? dyn.activityTrainingLoad.toFixed(0) : null,
-    bestJump: act.bestJump || null
-  };
-  STATE.aiHistory = [];
-  const msgs = document.getElementById('ai-messages');
-  msgs.innerHTML = '';
-  const s = STATE.sessionCtx;
-  let greeting = `✅ Sesión cargada: <strong>${s.name}</strong> · ${s.date}<br>`;
-  greeting += `${s.dist} km · ↑${s.elev}m · ↓${s.desc}m · Vel. máx ${s.maxSpd} km/h`;
-  if (s.flow) greeting += ` · Flow ${s.flow}`;
-  if (s.grit) greeting += ` · Grit ${s.grit}`;
-  if (s.jumps) greeting += ` · ${s.jumps} saltos`;
-  if (s.hr) greeting += ` · FC ${s.hr} ppm`;
-  greeting += `<br><span style="font-size:0.74rem;opacity:0.7;margin-top:2px;display:block;">Ya tengo el contexto — pregúntame sobre esta salida 👇</span>`;
-  addAIMsg(greeting, 'bot');
-}
-
-function buildSystemPrompt() {
-  const setup = JSON.parse(localStorage.getItem('mtb_setup_v2') || '{}');
-  let sys = `Eres un experto coach de enduro MTB. El piloto es Guillermo González, 94 kg con equipación, Santiago Chile (cerros La Buitrera, El Gringo, Lomo Vetado, Mampato).
-Bici: Specialized Kenevo S4 2021 e-MTB enduro, 180 mm travel.
-Setup actual: Horquilla RockShox ZEB ${setup['fork-psi'] || 81} PSI, ${setup['fork-tokens'] || 2} tokens, rebote ${setup['fork-reb'] || 8} clics, LSC ${setup['fork-lsc'] || 7} clics. Öhlins TTX22M coil ${setup['shock-spring'] || '500 lbs'}, rebote ${setup['shock-reb'] || 4} clics, LSC ${setup['shock-lsc'] || 8} clics. Neumáticos Schwalbe 1.4 bar.`;
-
-  if (STATE.sessionCtx) {
-    const s = STATE.sessionCtx;
-    sys += `\n\nSESIÓN ACTIVA (${s.name} · ${s.date}):
-• Distancia: ${s.dist} km | Ascenso: ${s.elev} m | Descenso: ${s.desc} m
-• Vel. máxima: ${s.maxSpd} km/h | Media: ${s.avgSpd} km/h | Tiempo mov.: ${s.movTime}`;
-    if (s.flow)    sys += `\n• Flow: ${s.flow} | Grit: ${s.grit || '—'} | Jumps: ${s.jumps || '—'}`;
-    if (s.battery) sys += `\n• Batería: ${s.battery}% usada | ${s.batteryRem}% restante`;
-    if (s.hr)      sys += `\n• FC media: ${s.hr} ppm | Training Load: ${s.load || '—'}`;
-    if (s.bestJump) sys += `\n• Mejor salto: ${s.bestJump.distance} m · score ${s.bestJump.score} · ${s.bestJump.hangTime}s aire`;
-    sys += `\n\nCuando respondas sobre esta sesión usa los datos concretos de arriba. Si preguntan por algo que no está en los datos, indícalo claramente.`;
-  }
-  sys += '\n\nResponde siempre en español, de forma concisa y práctica con consejos específicos de técnica enduro.';
-  return sys;
-}
-
-function sendQuickQ(el) { document.getElementById('ai-input').value = el.textContent; sendAI(); }
-
-async function sendAI() {
-  const input = document.getElementById('ai-input');
-  const q = input.value.trim();
-  if (!q) return;
-  input.value = '';
-  const btn = document.getElementById('ai-send-btn');
-  btn.disabled = true;
-  addAIMsg(q, 'user');
-  STATE.aiHistory.push({ role: 'user', content: q });
-  try {
-    const res = await fetch('/api/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-5',
-        max_tokens: 1000,
-        system: buildSystemPrompt(),
-        messages: STATE.aiHistory.slice(-10)
-      })
-    });
-    const data = await res.json();
-    const reply = data.content?.[0]?.text || 'Error al obtener respuesta.';
-    STATE.aiHistory.push({ role: 'assistant', content: reply });
-    addAIMsg(reply, 'bot');
-  } catch (e) { addAIMsg('Error conectando. Inténtalo de nuevo.', 'bot'); }
-  btn.disabled = false;
-}
-
-function addAIMsg(text, type) {
-  const c = document.getElementById('ai-messages');
-  const d = document.createElement('div');
-  d.className = 'ai-msg';
-  d.innerHTML = `<div class="ai-msg-${type}">${text.replace(/\n/g, '<br>')}</div>`;
-  c.appendChild(d); c.scrollTop = c.scrollHeight;
-}
-
-/* ══════════════════════════════════════════════
    PROGRESO — métricas comparativas (reemplaza Recomendaciones)
    Reglas acordadas:
    · Datos desde mayo 2026 (antes solo hay distancia/desnivel).
@@ -1468,6 +1343,46 @@ function trailCards(rows) {
     + (rest > 0 ? `<div class="prog-sub" style="margin-top:8px">${rest} pista${rest === 1 ? '' : 's'} más sin cambio o fuera del top 5.</div>` : '');
 }
 
+/* ── Historial de una pista: barras por período (semana / mes / año / salida) ── */
+function trailList(rides) {
+  const c = {}, nm = {};
+  rides.forEach(r => (r.act.segments || []).forEach(sg => { if (sg.seconds == null) return; const k = canonTrail(sg.name); if (!k) return; c[k] = (c[k] || 0) + 1; nm[k] = nm[k] || sg.name; }));
+  return Object.keys(c).map(k => ({ k, n: c[k], name: trailDisplayName(k, nm[k]) })).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+}
+function setTrailSel(k) { PROG.trailSel = k; const el = document.getElementById('th-root'); if (el) el.innerHTML = trailHistoryBody(progressRides(), PROG.mode); }
+function trailHistoryBody(rides, mode) {
+  const k = PROG.trailSel; if (!k) return '';
+  let bks = buildBuckets(rides, mode).map(b => {
+    let best = null;
+    b.rides.forEach(r => (r.act.segments || []).forEach(sg => { if (sg.seconds != null && canonTrail(sg.name) === k && (best == null || sg.seconds < best)) best = sg.seconds; }));
+    return Object.assign({}, b, { sec: best });
+  });
+  if (mode === 'ride') bks = bks.filter(b => b.sec != null);
+  const maxN = mode === 'week' ? 16 : mode === 'ride' ? 20 : 99;
+  bks = bks.slice(-maxN);
+  const have = bks.filter(b => b.sec != null);
+  if (!have.length) return '<div class="prog-sub">Sin pasadas de esta pista en este rango.</div>';
+  const bestAll = Math.min(...have.map(b => b.sec));
+  let prev = null;
+  const cols = bks.map(b => {
+    if (b.sec == null) return `<div class="th-col"><div class="th-gap">sin<br>dato</div><div class="th-lbl">${esc(b.label)}</div></div>`;
+    const h = Math.round(18 + (bestAll / b.sec) * 92);
+    const cls = prev == null ? 'nt' : (b.sec < prev - 0.5 ? 'up' : (b.sec > prev + 0.5 ? 'dn' : 'nt'));
+    prev = b.sec;
+    return `<div class="th-col"><div class="th-val">${formatTime(Math.round(b.sec))}</div><div class="th-bar ${cls}${b.sec === bestAll ? ' best' : ''}" style="height:${h}px"></div><div class="th-lbl">${esc(b.label)}</div></div>`;
+  }).join('');
+  const last = have[have.length - 1], before = have.length > 1 ? have[have.length - 2] : null;
+  const dl = before ? (before.sec - last.sec) / before.sec * 100 : null;
+  const sum = `Mejor: <b>${formatTime(Math.round(bestAll))}</b> · Último: <b>${formatTime(Math.round(last.sec))}</b>` + (dl == null ? '' : ` · <span class="${Math.abs(dl) < 0.05 ? 'nt' : (dl > 0 ? 'up' : 'dn')}">${Math.abs(dl) < 0.05 ? '＝ igual que el anterior' : (dl > 0 ? '▲ ' : '▼ ') + Math.abs(dl).toFixed(1) + '% vs ' + (mode === 'ride' ? 'la pasada anterior' : 'el período anterior')}</span>`);
+  return `<div class="prog-sub" style="margin:8px 0 10px">${sum}</div><div class="th-chart">${cols}</div>
+    <div class="prog-sub" style="margin-top:6px">Cada barra es tu <b>mejor tiempo</b> en esa pista dentro del período; más alta = más rápida. 🟢 mejoró vs el período anterior · 🔴 empeoró · borde dorado = tu mejor marca.</div>`;
+}
+function trailHistory(rides, mode) {
+  const L = trailList(rides); if (!L.length) return '';
+  if (!PROG.trailSel || !L.some(t => t.k === PROG.trailSel)) PROG.trailSel = L.slice().sort((a, b) => b.n - a.n)[0].k;
+  return `<select class="th-select" onchange="setTrailSel(this.value)">${L.map(t => `<option value="${esc(t.k)}"${t.k === PROG.trailSel ? ' selected' : ''}>${esc(t.name)} · ${t.n}×</option>`).join('')}</select><div id="th-root">${trailHistoryBody(rides, mode)}</div>`;
+}
+
 /* ── Render principal ── */
 function setProgressMode(m) { PROG.mode = m; PROG.cmpA = PROG.cmpB = null; renderProgress(); }
 function renderProgress() {
@@ -1486,6 +1401,7 @@ function renderProgress() {
     <div><div class="verdict-lbl">🔴 Pista que más bajó</div><div class="verdict-txt">${dec ? esc(dec.name) + ' ▼ ' + Math.abs(dec.dIdx).toFixed(1) + '%' : '—'}</div></div></div>`;
   root.innerHTML = `<div class="seg-ctrl">${seg}</div><div class="prog-sub">El selector define la ventana de las pistas (<b>${winTxt}</b>) y el tipo de período del comparador.</div>${verdict}
     <div class="section-title">⚖️ Comparar dos períodos</div><div id="cmp-root"></div>
+    <div class="section-title">📊 Historial de una pista</div>${trailHistory(rides, mode)}
     <div class="section-title">🏁 Tus pistas · ${winTxt}</div>${trailCards(trails)}`;
   renderCompare();
 }
