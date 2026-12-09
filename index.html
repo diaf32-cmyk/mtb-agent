@@ -211,21 +211,31 @@
   .btn-save { background: var(--accent3); color: #fff; border: none; border-radius: var(--radius-sm); padding: 10px 18px; font-family: 'Inter', sans-serif; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
   .btn-save:hover { opacity: 0.9; }
 
-  /* RECS */
-  .rec-analysis { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); margin-bottom: 14px; }
-  .rec-title { font-family: 'Inter', sans-serif; font-size: 1.05rem; font-weight: 600; color: var(--text); margin-bottom: 8px; }
-  .rec-text { font-size: 0.86rem; color: var(--text2); line-height: 1.75; }
-  .rec-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-top: 14px; }
-  .rec-stat { background: var(--bg2); border-radius: var(--radius-sm); padding: 8px; text-align: center; }
-  .rec-stat-label { font-family: 'DM Mono', monospace; font-size: 0.55rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
-  .rec-stat-val { font-family: 'Inter', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--accent); }
-  .tech-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-  .tech-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); border-left: 3px solid var(--accent2); }
-  .tech-card.alert { border-left-color: var(--red); }
-  .tech-card.ok { border-left-color: var(--green); }
-  .tech-title { font-weight: 600; font-size: 0.86rem; margin-bottom: 5px; color: var(--text); }
-  .tech-body { font-size: 0.78rem; color: var(--text2); line-height: 1.6; }
-  .tech-source { font-family: 'DM Mono', monospace; font-size: 0.58rem; color: var(--accent3); margin-top: 6px; }
+  /* PROGRESO */
+  .seg-ctrl { display: flex; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 3px; gap: 2px; }
+  .seg-ctrl button { flex: 1; background: none; border: none; border-radius: 6px; padding: 9px 8px; font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 500; color: var(--muted); cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+  .seg-ctrl button.active { background: var(--surface); color: var(--accent); font-weight: 600; box-shadow: var(--shadow); }
+  .prog-sub { font-size: 0.74rem; color: var(--muted); margin: 12px 0; line-height: 1.6; }
+  .prog-sub b { color: var(--text2); font-weight: 600; }
+  .verdict { display: flex; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; box-shadow: var(--shadow); }
+  .verdict > div { flex: 1; }
+  .verdict-lbl { font-family: 'DM Mono', monospace; font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 4px; }
+  .verdict-val { font-size: 1.35rem; font-weight: 700; display: flex; gap: 14px; }
+  .verdict-val .up { color: var(--green); } .verdict-val .dn { color: var(--red); }
+  .pm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pm-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); min-width: 0; }
+  .pm-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .pm-label { font-size: 0.86rem; font-weight: 600; color: var(--text); }
+  .pm-hint { font-family: 'DM Mono', monospace; font-size: 0.56rem; color: var(--muted); margin-top: 1px; }
+  .pm-delta { font-family: 'DM Mono', monospace; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+  .pm-delta.up { color: var(--green); } .pm-delta.dn { color: var(--red); } .pm-delta.nt { color: var(--muted); }
+  .pm-value { font-size: 1.7rem; font-weight: 700; line-height: 1.1; margin-top: 6px; }
+  .pm-base { font-size: 0.68rem; color: var(--muted); margin-bottom: 6px; }
+  .pm-empty { font-size: 0.74rem; color: var(--muted); padding: 22px 0; text-align: center; }
+  .pchart svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
+  .pm-readout { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--text2); min-height: 1.2em; margin-top: 2px; }
+  .idx-note { font-size: 0.74rem; color: var(--text2); line-height: 1.6; margin-bottom: 10px; background: var(--bg2); border-radius: var(--radius-sm); padding: 9px 12px; }
+  .idx-note summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 
   /* AI CHAT */
   .ai-chat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
@@ -252,9 +262,9 @@
   /* RESPONSIVE */
   @media (max-width: 768px) {
     .kpi-grid { grid-template-columns: 1fr 1fr; }
-    .session-grid, .setup-grid, .tech-grid { grid-template-columns: 1fr; }
+    .session-grid, .setup-grid { grid-template-columns: 1fr; }
     .records-grid { grid-template-columns: 1fr; }
-    .rec-stats { grid-template-columns: repeat(2,1fr); }
+    .pm-grid { grid-template-columns: 1fr; }
     .dyn-grid { grid-template-columns: 1fr 1fr; }
     .kpi-value { font-size: 1.6rem; }
     main { padding: 12px; }
@@ -288,7 +298,7 @@
   <button class="tab-btn" onclick="switchTab('records',this)">🏆 Records</button>
   <button class="tab-btn" onclick="switchTab('setup',this)">🔧 Setup Bici</button>
   <button class="tab-btn" onclick="switchTab('taller',this)">🛠 Taller</button>
-  <button class="tab-btn" onclick="switchTab('recs',this)">💡 Recomendaciones</button>
+  <button class="tab-btn" onclick="switchTab('progress',this)">📈 Progreso</button>
 </nav>
 
 <main>
@@ -445,21 +455,10 @@
 </div>
 
 <!-- ═══════════ RECOMENDACIONES ═══════════ -->
-<div class="tab-panel" id="tab-recs">
-  <div style="display:flex;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap;">
-    <button class="btn-primary" onclick="generateAnalysis()">⚡ Generar análisis</button>
-    <span style="font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--muted);">Requiere actividad cargada</span>
-  </div>
+<div class="tab-panel" id="tab-progress">
+  <div id="progress-root"><div class="loading"><div class="spinner"></div>Cargando progreso…</div></div>
 
-  <div id="rec-analysis-container" style="display:none;">
-    <div class="rec-analysis">
-      <div class="rec-title" id="rec-analysis-title">—</div>
-      <div class="rec-text" id="rec-analysis-text">—</div>
-      <div class="rec-stats" id="rec-stats"></div>
-    </div>
-    <div class="tech-grid" id="tech-cards"></div>
-  </div>
-
+  <div style="height:18px"></div>
   <!-- MEJORA 3: Chat con contexto de sesión inyectado automáticamente -->
   <div class="ai-chat">
     <div class="ai-chat-title">🤖 Coach de técnica enduro</div>
@@ -883,6 +882,7 @@ function updateRecords() {
   renderTrailRecords();
   renderPistasFrecuentes();
   renderScoreMes(thisMonth, all);
+  renderProgress();
 }
 
 /* ══════════════════════════════════════════════
@@ -1172,35 +1172,269 @@ function addAIMsg(text, type) {
   c.appendChild(d); c.scrollTop = c.scrollHeight;
 }
 
-/* ── ANÁLISIS (Garmin) ── */
-function generateAnalysis() {
-  const act = STATE.selectedActivity;
-  if (!act) { alert('Carga una actividad primero'); return; }
-  const dyn = act.mtbDynamics || {};
-  const dist = act.distance ? (act.distance / 1000).toFixed(1) : '—';
-  const elev = act.elevationGain != null ? Math.round(act.elevationGain) : 0;
-  const speed = act.avgSpeed ? (act.avgSpeed * 3.6).toFixed(1) : '—';
-  const movTime = act.movingDuration ? formatTime(Math.round(act.movingDuration)) : '—';
-  const pauseTime = (act.duration && act.movingDuration) ? Math.round(act.duration - act.movingDuration) : 0;
-  const date = new Date(act.startTimeLocal).toLocaleDateString('es-CL', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-  const elevPerKm = (dist !== '—' && parseFloat(dist) > 0) ? (elev / parseFloat(dist)).toFixed(0) : '—';
-  const maxSpeed = act.maxSpeed ? (act.maxSpeed * 3.6).toFixed(1) : '—';
-  document.getElementById('rec-analysis-title').textContent = (act.activityName || 'Salida') + ' · ' + date;
-  let text = `Salida de ${dist}km con ${elev}m de desnivel (${elevPerKm}m/km), tiempo en movimiento ${movTime}. Velocidad máxima ${maxSpeed} km/h · media ${speed} km/h. `;
-  if (pauseTime > 300) text += `Pausa de ${formatTime(pauseTime)}. `;
-  if (dyn.avgFlow) { text += `Flow ${dyn.avgFlow.toFixed(2)} y Grit ${dyn.grit?.toFixed(1) || '—'} — `; if (dyn.avgFlow > 4.5) text += 'excelente fluidez en bajadas. '; else if (dyn.avgFlow > 3.5) text += 'buena fluidez, con margen de mejora. '; else text += 'fluidez moderada, área de enfoque. '; }
-  if (dyn.eBikeBatteryUsage) text += `Batería: ${dyn.eBikeBatteryUsage}% usada (${dyn.eBikeBatteryRemaining}% restante). `;
-  document.getElementById('rec-analysis-text').textContent = text;
-  document.getElementById('rec-stats').innerHTML = `<div class="rec-stat"><div class="rec-stat-label">Distancia</div><div class="rec-stat-val">${dist}<span style="font-size:0.7rem;color:var(--muted)">km</span></div></div><div class="rec-stat"><div class="rec-stat-label">Desnivel</div><div class="rec-stat-val">${elev}<span style="font-size:0.7rem;color:var(--muted)">m</span></div></div><div class="rec-stat"><div class="rec-stat-label">Flow</div><div class="rec-stat-val">${dyn.avgFlow?.toFixed(2) || '—'}</div></div><div class="rec-stat"><div class="rec-stat-label">Jumps</div><div class="rec-stat-val">${dyn.jumpCount || '—'}</div></div>`;
-  const cards = [];
-  if (dyn.avgFlow && dyn.avgFlow < 3.5) cards.push({ type: 'alert', title: 'Flow bajo — Mejorar fluidez', body: `Flow ${dyn.avgFlow.toFixed(2)}. Mantén velocidad de entrada en curvas, evita frenos bruscos dentro de la curva y trabaja la visión hacia adelante.`, src: 'MTB Dynamics Garmin' });
-  if (dyn.avgFlow && dyn.avgFlow >= 4.5) cards.push({ type: 'ok', title: '✓ Excelente flow', body: `Flow ${dyn.avgFlow.toFixed(2)}. Muy buena lectura del terreno y fluidez. Mantén el mismo ritmo.`, src: 'MTB Dynamics Garmin' });
-  if (dyn.grit && dyn.grit > 80) cards.push({ type: '', title: 'Terreno técnico detectado', body: `Grit ${dyn.grit.toFixed(1)}. En terreno muy técnico, mantén posición baja y centrada, aumenta presión en el manubrio solo en momentos puntuales.`, src: 'Análisis de terreno' });
-  if (dyn.eBikeBatteryUsage && dyn.eBikeBatteryUsage > 80) cards.push({ type: 'alert', title: 'Alto consumo de batería', body: `${dyn.eBikeBatteryUsage}% consumido. Usa Eco en subidas largas y Trail en secciones técnicas para optimizar autonomía.`, src: 'Datos e-bike' });
-  cards.push({ type: '', title: 'Frenado en enduro', body: 'Frena antes de la curva, no dentro. Más freno trasero en tierra suelta, más delantero en compacto. Libera al entrar en curva.', src: 'Técnica enduro' });
-  cards.push({ type: '', title: 'Posición de ataque', body: 'Codos afuera, rodillas flexionadas, peso equilibrado. En grit alto baja el centro de gravedad para mejorar control.', src: 'Técnica enduro' });
-  document.getElementById('tech-cards').innerHTML = cards.map(c => `<div class="tech-card ${c.type}"><div class="tech-title">${c.title}</div><div class="tech-body">${c.body}</div><div class="tech-source">${c.src}</div></div>`).join('');
-  document.getElementById('rec-analysis-container').style.display = 'block';
+/* ══════════════════════════════════════════════
+   PROGRESO — métricas comparativas (reemplaza Recomendaciones)
+   Reglas acordadas:
+   · Datos desde mayo 2026 (antes solo hay distancia/desnivel).
+   · Flecha = período más reciente COMPLETO vs promedio de los 3 previos con datos.
+   · Semanas/meses sin salida = hueco (no cuentan como cero).
+   · Flow: menor = mejor.
+   · Índice por pista (proxy) = velocidad de la pasada vs tu mejor + Flow de la salida.
+══════════════════════════════════════════════ */
+const PROGRESS_FROM = new Date(2026, 4, 1);
+const INDEX_W = { speed: 0.7, flow: 0.3 };   // pesos del índice por pista (ajustables)
+const PROG = { mode: 'week' };
+const CHARTS = {};
+const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+
+/* dir: +1 más es mejor · -1 menos es mejor · 0 neutro (solo informa el cambio) */
+const PM_QUALITY = [
+  { id: 'flow',     label: 'Flow',              unit: '',     dec: 2, dir: -1, agg: 'mean', hint: 'menor = mejor' },
+  { id: 'grit',     label: 'Grit',              unit: '',     dec: 1, dir: 0,  agg: 'mean', hint: 'dureza del terreno' },
+  { id: 'jumps',    label: 'Saltos por salida', unit: '',     dec: 0, dir: 0,  agg: 'mean', hint: 'depende de las pistas' },
+  { id: 'bestJump', label: 'Mejor salto',       unit: ' m',   dec: 2, dir: 1,  agg: 'max',  hint: 'máximo del período' }
+];
+const PM_PHYS = [
+  { id: 'maxSpeed', label: 'Vel. máxima',   unit: ' km/h', dec: 1, dir: 1, agg: 'max',  hint: 'máximo del período' },
+  { id: 'hr',       label: 'FC media',      unit: ' ppm',  dec: 0, dir: 0, agg: 'mean', hint: 'promedio de salidas' },
+  { id: 'load',     label: 'Training Load', unit: '',      dec: 0, dir: 0, agg: 'mean', hint: 'promedio por salida' },
+  { id: 'battery',  label: 'Batería usada', unit: '%',     dec: 0, dir: 0, agg: 'mean', hint: 'promedio por salida' }
+];
+
+function pLocal(s) {   // parsea "2026-12-09T09:51:30.0" y "2026-05-08 11:09:29" sin depender del navegador
+  const m = String(s || '').match(/(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+  return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : null;
+}
+
+function progressRides() {
+  const nn = x => (x == null || isNaN(x)) ? null : +x;
+  return (STATE.garminData?.activities || []).map(a => {
+    const d = pLocal(a.startTimeLocal);
+    if (!d || d < PROGRESS_FROM) return null;
+    const dyn = a.mtbDynamics || {};
+    const ms = a.maxSpeed || dyn.maxSpeed;
+    return {
+      id: a.activityId, date: d, act: a,
+      flow: dyn.avgFlow > 0 ? dyn.avgFlow : null,
+      grit: dyn.grit > 0 ? dyn.grit : null,
+      jumps: nn(dyn.jumpCount),
+      bestJump: a.bestJump?.distance > 0 ? +a.bestJump.distance : null,
+      maxSpeed: ms ? ms * 3.6 : null,
+      hr: a.avgHR > 0 ? a.avgHR : null,
+      // Garmin entrega cargas ~0.9 cuando no hubo FC (label UNKNOWN): no son reales
+      load: (dyn.activityTrainingLoad > 0 && dyn.trainingEffectLabel !== 'UNKNOWN') ? dyn.activityTrainingLoad : null,
+      battery: nn(dyn.eBikeBatteryUsage)
+    };
+  }).filter(Boolean).sort((a, b) => a.date - b.date);
+}
+
+/* ── Buckets ── */
+function mondayOf(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+function bucketStart(mode, d) { return mode === 'week' ? mondayOf(d) : mode === 'month' ? new Date(d.getFullYear(), d.getMonth(), 1) : new Date(d.getFullYear(), 0, 1); }
+function bucketNext(mode, s) { const x = new Date(s); if (mode === 'week') x.setDate(x.getDate() + 7); else if (mode === 'month') x.setMonth(x.getMonth() + 1); else x.setFullYear(x.getFullYear() + 1); return x; }
+function bucketLabels(mode, s) {
+  if (mode === 'week') { const e = new Date(s); e.setDate(e.getDate() + 6); return { label: s.getDate() + ' ' + MESES[s.getMonth()], long: s.getDate() + ' ' + MESES[s.getMonth()] + ' – ' + e.getDate() + ' ' + MESES[e.getMonth()] }; }
+  if (mode === 'month') return { label: MESES[s.getMonth()] + (s.getMonth() === 0 ? " '" + String(s.getFullYear()).slice(2) : ''), long: s.toLocaleDateString('es-CL', { month: 'long', year: 'numeric' }) };
+  return { label: String(s.getFullYear()), long: String(s.getFullYear()) };
+}
+function buildBuckets(rides, mode) {
+  if (!rides.length) return [];
+  if (mode === 'ride') return rides.map(r => { const t = r.date.getDate() + ' ' + MESES[r.date.getMonth()]; return { start: r.date, rides: [r], complete: true, label: t, long: t + ' · ' + (r.act.activityName || 'Salida') }; });
+  const now = new Date(), out = [];
+  let s = bucketStart(mode, rides[0].date), i = 0;
+  const lastStart = bucketStart(mode, now > rides[rides.length - 1].date ? now : rides[rides.length - 1].date);
+  while (s <= lastStart) {
+    const e = bucketNext(mode, s), rs = [];
+    while (i < rides.length && rides[i].date < e) rs.push(rides[i++]);
+    out.push(Object.assign({ start: s, rides: rs, complete: e <= now }, bucketLabels(mode, s)));
+    s = e;
+  }
+  return out;
+}
+
+/* ── Agregación y comparación ── */
+function aggMetric(m, rides) {
+  const v = rides.map(r => r[m.id]).filter(x => x != null);
+  if (!v.length) return null;
+  return m.agg === 'max' ? Math.max(...v) : v.reduce((a, b) => a + b, 0) / v.length;
+}
+/* Ventanas para la flecha: [actual, previos...] */
+function kpiWindows(rides, mode, buckets) {
+  if (mode === 'ride') {
+    const w = [];
+    for (let end = rides.length; end > 0 && w.length < 4; end -= 5) {
+      const rs = rides.slice(Math.max(0, end - 5), end);
+      if (rs.length === 5 || !w.length) w.push({ rides: rs, complete: true, long: 'últimas ' + rs.length + ' salidas' });
+    }
+    return w;
+  }
+  const withData = buckets.filter(b => b.rides.length);
+  if (!withData.length) return [];
+  const complete = withData.filter(b => b.complete);
+  const cur = complete.length ? complete[complete.length - 1] : withData[withData.length - 1];
+  return [cur, ...withData.filter(b => b.start < cur.start).slice(-3).reverse()];
+}
+function compare(m, W) {
+  const cur = aggMetric(m, W[0].rides);
+  const base = W.slice(1).map(w => aggMetric(m, w.rides)).filter(v => v != null);
+  const b = base.length ? base.reduce((a, c) => a + c, 0) / base.length : null;
+  return { cur, base: b, delta: (cur != null && b) ? (cur - b) / b * 100 : null };
+}
+const fmtM = (m, v) => v == null ? '—' : v.toFixed(m.dec) + m.unit;
+function deltaClass(m, delta) { return delta == null || m.dir === 0 ? 'nt' : (delta * m.dir > 0 ? 'up' : 'dn'); }
+const arrow = d => d == null ? '—' : (Math.abs(d) < 0.05 ? '＝ 0.0%' : (d > 0 ? '▲ +' : '▼ −') + Math.abs(d).toFixed(1) + '%');
+const fmtSec = x => { const a = Math.abs(Math.round(x)); return a >= 60 ? Math.floor(a / 60) + 'm ' + String(a % 60).padStart(2, '0') + 's' : a + 's'; };
+
+/* ── Gráfico de línea SVG (huecos reales + media móvil punteada) ── */
+function chartHTML(id, m, bks, mode) {
+  const vals = bks.map(b => aggMetric(m, b.rides));
+  const nn = vals.filter(v => v != null);
+  if (nn.length < 2) return '<div class="pm-empty">Aún sin suficientes datos para graficar</div>';
+  const W = 320, H = 130, L = 34, R = 8, T = 10, B = 20;
+  const lo = Math.min(...nn), hi = Math.max(...nn);
+  let mn = lo, mx = hi; if (mn === mx) { mn -= 1; mx += 1; }
+  const pad = (mx - mn) * 0.14; mn -= pad; mx += pad;
+  const n = vals.length;
+  const X = i => n === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (n - 1);
+  const Y = v => T + (1 - (v - mn) / (mx - mn)) * (H - T - B);
+  const xs = vals.map((_, i) => X(i));
+  let s = '';
+  [lo, (lo + hi) / 2, hi].forEach(t => { s += `<line x1="${L}" x2="${W - R}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" stroke="var(--border)" stroke-width="0.6" stroke-dasharray="2 3"/><text x="${L - 4}" y="${(Y(t) + 3).toFixed(1)}" text-anchor="end" font-size="8.5" fill="var(--muted)" font-family="DM Mono,monospace">${t.toFixed(m.dec)}</text>`; });
+  // tramos continuos (se corta donde hay hueco)
+  let run = [];
+  const flush = () => { if (run.length > 1) s += `<polyline points="${run.map(p => p.join(',')).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`; run = []; };
+  vals.forEach((v, i) => { if (v == null) flush(); else run.push([xs[i].toFixed(1), Y(v).toFixed(1)]); });
+  flush();
+  // media móvil (cruza huecos: es la tendencia)
+  const k = mode === 'ride' ? 5 : 3, hist = [], ma = [];
+  vals.forEach((v, i) => { if (v != null) { hist.push(v); const sl = hist.slice(-k); ma.push(xs[i].toFixed(1) + ',' + Y(sl.reduce((a, c) => a + c, 0) / sl.length).toFixed(1)); } });
+  if (nn.length >= 3) s += `<polyline points="${ma.join(' ')}" fill="none" stroke="var(--accent2)" stroke-width="1.6" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+  vals.forEach((v, i) => { if (v == null) return; const open = !bks[i].complete; s += `<circle cx="${xs[i].toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${mode === 'ride' ? 2.2 : 3}" fill="${open ? 'var(--surface)' : 'var(--accent)'}" stroke="var(--accent)" stroke-width="1.4"/>`; });
+  [0, Math.floor((n - 1) / 2), n - 1].filter((v, i, a) => a.indexOf(v) === i).forEach((i, j, a) => {
+    const anchor = i === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle');
+    s += `<text x="${xs[i].toFixed(1)}" y="${H - 5}" text-anchor="${anchor}" font-size="8.5" fill="var(--muted)" font-family="DM Mono,monospace">${esc(bks[i].label)}</text>`;
+  });
+  s += `<line class="cur" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--text2)" stroke-width="0.8" style="display:none"/>`;
+  const text = i => `${bks[i].long}${bks[i].complete ? '' : ' (en curso)'}: ${fmtM(m, vals[i])} · ${bks[i].rides.length} salida${bks[i].rides.length === 1 ? '' : 's'}`;
+  CHARTS[id] = { xs, vals, text };
+  let lastI = vals.length - 1; while (vals[lastI] == null) lastI--;
+  return `<div class="pchart" data-cid="${id}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m.label)}">${s}</svg><div class="pm-readout">${esc(text(lastI))}</div></div>`;
+}
+function bindCharts() {
+  document.querySelectorAll('#progress-root .pchart').forEach(el => {
+    const C = CHARTS[el.dataset.cid], svg = el.querySelector('svg'), ro = el.querySelector('.pm-readout'), cur = svg.querySelector('.cur');
+    if (!C) return;
+    const h = ev => {
+      const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 320;
+      let best = -1, bd = 1e9;
+      C.xs.forEach((xx, i) => { if (C.vals[i] == null) return; const d = Math.abs(xx - x); if (d < bd) { bd = d; best = i; } });
+      if (best < 0) return;
+      cur.setAttribute('x1', C.xs[best]); cur.setAttribute('x2', C.xs[best]); cur.style.display = '';
+      ro.textContent = C.text(best);
+    };
+    el.addEventListener('pointermove', h); el.addEventListener('click', h);
+  });
+}
+
+function metricCard(m, W, chartBks, mode) {
+  const c = compare(m, W);
+  const cls = deltaClass(m, c.delta);
+  const baseTxt = c.base != null ? 'prom. previo ' + fmtM(m, c.base) : 'sin período previo aún';
+  return `<div class="pm-card">
+    <div class="pm-head"><div><div class="pm-label">${m.label}</div><div class="pm-hint">${m.hint}</div></div><div class="pm-delta ${cls}">${arrow(c.delta)}</div></div>
+    <div class="pm-value">${fmtM(m, c.cur)}</div>
+    <div class="pm-base">${baseTxt}</div>
+    ${chartHTML('c-' + m.id, m, chartBks, mode)}
+  </div>`;
+}
+
+/* ── Pistas: índice (velocidad + Flow) ── */
+function trailProgress(rides, mode) {
+  const cutoff = mode === 'week' ? new Date(Date.now() - 84 * 864e5) : mode === 'month' ? new Date(Date.now() - 183 * 864e5) : null;
+  const flows = rides.map(r => r.flow).filter(x => x != null);
+  const minFlow = flows.length ? Math.min(...flows) : null;
+  const all = {};
+  rides.forEach(r => (r.act.segments || []).forEach(s => {
+    if (s.seconds == null) return;
+    const k = canonTrail(s.name); if (!k) return;
+    const speed = s.dist_m ? (s.dist_m / 1000) / (s.seconds / 3600) : null;
+    (all[k] = all[k] || { name: s.name, e: [] }).e.push({ date: r.date, sec: s.seconds, speed, flow: r.flow });
+  }));
+  const detMap = detectedTrailMap(), rows = [];
+  Object.keys(all).forEach(k => {
+    const T = all[k];
+    const bestSpeed = Math.max(...T.e.map(x => x.speed || 0)), bestSec = Math.min(...T.e.map(x => x.sec));
+    const idx = e => {
+      if (!e.flow || !minFlow) return null;
+      const sr = (bestSpeed > 0 && e.speed) ? e.speed / bestSpeed : bestSec / e.sec;
+      return 100 * (INDEX_W.speed * sr + INDEX_W.flow * (minFlow / e.flow));
+    };
+    const E = T.e.filter(e => !cutoff || e.date >= cutoff).sort((a, b) => a.date - b.date).map(e => Object.assign(e, { idx: idx(e) })).filter(e => e.idx != null);
+    const n = E.length; if (n < 2) return;
+    const rn = Math.min(3, Math.ceil(n / 2));
+    const recent = E.slice(n - rn), prior = E.slice(Math.max(0, n - rn - 3), n - rn);
+    const mean = (a, f) => a.reduce((s, x) => s + f(x), 0) / a.length;
+    const dIdx = (mean(recent, x => x.idx) - mean(prior, x => x.idx)) / mean(prior, x => x.idx) * 100;
+    rows.push({ name: trailDisplayName(k, T.name), n, series: E.map(e => e.idx), last: E[n - 1], rec: effectiveRecord(k, detMap).seconds, dIdx, dSec: mean(recent, x => x.sec) - mean(prior, x => x.sec) });
+  });
+  return rows.sort((a, b) => (b.n - a.n) || a.name.localeCompare(b.name)).slice(0, 14);
+}
+function sparkSVG(vals) {
+  const W = 110, H = 34, mn = Math.min(...vals), mx = Math.max(...vals), sp = (mx - mn) || 1;
+  const pts = vals.map((v, i) => [(4 + i * (W - 8) / Math.max(vals.length - 1, 1)).toFixed(1), (H - 5 - (v - mn) / sp * (H - 10)).toFixed(1)]);
+  const l = pts[pts.length - 1];
+  return `<svg viewBox="0 0 ${W} ${H}" width="110" height="34" style="flex-shrink:0"><polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${l[0]}" cy="${l[1]}" r="2.8" fill="var(--accent)"/></svg>`;
+}
+function trailCards(rows) {
+  if (!rows.length) return '<div style="color:var(--muted);font-size:0.82rem;padding:16px;">Aún no hay pistas con al menos 2 pasadas en esta ventana.</div>';
+  return '<div class="pistas-list">' + rows.map(r => {
+    const up = r.dIdx >= 0, cls = up ? 'ok' : 'fire';
+    const ds = Math.round(r.dSec), dsTxt = ds === 0 ? '= igual' : (ds < 0 ? '−' : '+') + fmtSec(ds), dsCol = ds <= 0 ? 'var(--green)' : 'var(--red)';
+    return `<div class="pista-card"><div class="pista-header"><div class="pista-name">${esc(r.name)} <span style="color:var(--muted);font-family:'DM Mono',monospace;font-size:0.62rem;">${r.n}×</span></div><div class="pista-pill ${cls}">${up ? '▲ +' : '▼ −'}${Math.abs(r.dIdx).toFixed(1)}%</div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div class="pista-stats">
+          <div class="pista-stat"><div class="pista-stat-lbl">Último</div><div class="pista-stat-val">${formatTime(Math.round(r.last.sec))}</div></div>
+          <div class="pista-stat"><div class="pista-stat-lbl">Récord</div><div class="pista-stat-val">${r.rec != null ? formatTime(Math.round(r.rec)) : '—'}</div></div>
+          <div class="pista-stat"><div class="pista-stat-lbl">Índice</div><div class="pista-stat-val">${r.last.idx.toFixed(0)}</div></div>
+          <div class="pista-stat"><div class="pista-stat-lbl">Tiempo vs previas</div><div class="pista-stat-val" style="color:${dsCol}">${dsTxt}</div></div>
+        </div>${sparkSVG(r.series)}
+      </div></div>`;
+  }).join('') + '</div>';
+}
+
+/* ── Render principal ── */
+function setProgressMode(m) { PROG.mode = m; renderProgress(); }
+function renderProgress() {
+  const root = document.getElementById('progress-root');
+  if (!root || !STATE.garminData?.activities) return;
+  const mode = PROG.mode, rides = progressRides();
+  const seg = [['week', 'Semanal'], ['month', 'Mensual'], ['year', 'Anual'], ['ride', 'Histórico']]
+    .map(([k, t]) => `<button class="${k === mode ? 'active' : ''}" onclick="setProgressMode('${k}')">${t}</button>`).join('');
+  if (!rides.length) { root.innerHTML = `<div class="seg-ctrl">${seg}</div><div style="color:var(--muted);padding:20px;font-size:0.85rem;">Sin salidas con datos desde mayo 2026.</div>`; return; }
+
+  const all = buildBuckets(rides, mode);
+  const chartBks = mode === 'week' ? all.slice(-20) : all;
+  const W = kpiWindows(rides, mode, all);
+  const unit = { week: 'semanas', month: 'meses', year: 'años', ride: 'bloques de 5 salidas' }[mode];
+  let sub;
+  if (mode === 'ride') sub = `Comparando tus <b>últimas 5 salidas</b> vs el promedio de los ${Math.max(W.length - 1, 0)} bloques de 5 anteriores. Gráficos: una salida por punto.`;
+  else sub = `Comparando <b>${W[0].long}</b>${W[0].complete ? '' : ' (en curso)'} vs el promedio de ${W.length > 1 ? 'los ' + (W.length - 1) + ' ' + unit + ' previos con datos' : 'ningún período previo todavía'}. Línea punteada = media móvil · punto hueco = período en curso · huecos = sin salidas.`;
+
+  // veredicto: solo métricas con dirección + pistas
+  let up = 0, dn = 0;
+  [...PM_QUALITY, ...PM_PHYS].filter(m => m.dir !== 0).forEach(m => { const c = compare(m, W); if (c.delta != null) { if (c.delta * m.dir > 0) up++; else if (c.delta * m.dir < 0) dn++; } });
+  const trails = trailProgress(rides, mode);
+  const tUp = trails.filter(t => t.dIdx >= 0).length, tDn = trails.length - tUp;
+  const verdict = `<div class="verdict"><div><div class="verdict-lbl">Pilotaje y velocidad</div><div class="verdict-val"><span class="up">▲ ${up}</span> <span class="dn">▼ ${dn}</span></div></div><div><div class="verdict-lbl">Pistas (índice)</div><div class="verdict-val"><span class="up">▲ ${tUp}</span> <span class="dn">▼ ${tDn}</span></div></div></div>`;
+
+  const winTxt = mode === 'week' ? 'últimas 12 semanas' : mode === 'month' ? 'últimos 6 meses' : 'todo el historial desde mayo';
+  root.innerHTML = `<div class="seg-ctrl">${seg}</div><div class="prog-sub">${sub}</div>${verdict}
+    <div class="section-title">🌊 Calidad de pilotaje</div><div class="pm-grid">${PM_QUALITY.map(m => metricCard(m, W, chartBks, mode)).join('')}</div>
+    <div class="section-title">⚡ Velocidad y fisiología</div><div class="pm-grid">${PM_PHYS.map(m => metricCard(m, W, chartBks, mode)).join('')}</div>
+    <div class="section-title">🏁 Evolución por pista · ${winTxt}</div>
+    <details class="idx-note"><summary>¿Cómo se calcula el índice?</summary>Índice = ${Math.round(INDEX_W.speed * 100)}% velocidad de la pasada vs tu mejor pasada en esa pista + ${Math.round(INDEX_W.flow * 100)}% Flow de la salida vs tu mejor Flow (menor = mejor). 100 = mejor pasada con tu mejor Flow. Garmin entrega un solo Flow por salida, no por sendero, así que es una aproximación. La flecha compara tus últimas pasadas (hasta 3) vs las 3 anteriores.</details>
+    ${trailCards(trails)}`;
+  bindCharts();
 }
 
 /* ══════════════════════════════════════════════
