@@ -241,6 +241,24 @@
   .rk-parts { display: flex; gap: 14px; flex-wrap: wrap; font-weight: 600; } .rk-parts .up { color: var(--green); } .rk-parts .dn { color: var(--red); } .rk-parts .nt { color: var(--muted); }
   .rk-sub b { color: var(--text2); font-weight: 600; }
   .park-name { font-size: 0.98rem; font-weight: 700; padding: 10px 0 4px; }
+  .cal-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .cal-nav button { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); min-width: 42px; min-height: 42px; font-size: 1.2rem; color: var(--text); cursor: pointer; }
+  .cal-nav .cal-today { font-size: 0.78rem; font-family: 'Inter', sans-serif; padding: 0 12px; color: var(--accent); font-weight: 600; }
+  .cal-title { flex: 1; text-align: center; font-size: 1.05rem; font-weight: 700; }
+  .cal-sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; box-shadow: var(--shadow); margin-bottom: 12px; text-align: center; }
+  .cal-sum b { display: block; font-size: 1.25rem; } .cal-sum span { font-size: 0.66rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; box-shadow: var(--shadow); }
+  .cal-h { text-align: center; font-size: 0.68rem; color: var(--muted); font-weight: 600; padding-bottom: 2px; }
+  .cal-c { position: relative; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-size: 0.82rem; color: var(--text2); border: 1px solid transparent; background: none; font-family: inherit; padding: 0; }
+  .cal-c.empty { visibility: hidden; }
+  .cal-c.has { background: color-mix(in srgb, var(--accent) calc(var(--a) * 100%), var(--surface)); color: #fff; font-weight: 700; cursor: pointer; }
+  .cal-c.has.sel { box-shadow: 0 0 0 2px var(--text); }
+  .cal-c.today { border-color: var(--accent); }
+  .cal-c i { position: absolute; top: 2px; right: 3px; font-style: normal; font-size: 0.56rem; background: var(--surface); color: var(--accent); border-radius: 8px; padding: 0 4px; font-weight: 700; }
+  .cal-dtitle { margin: 16px 0 8px; font-weight: 700; font-size: 0.9rem; }
+  .cal-ride { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 8px; }
+  .cal-rname { font-weight: 700; font-size: 0.92rem; } .cal-rname small { color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .cal-rbits { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.74rem; color: var(--text2); margin-top: 4px; }
   .th-select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); font-family: 'Inter', sans-serif; font-size: 0.88rem; color: var(--text); }
   .th-grp { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 0 8px; border-left: 1px dashed var(--border); } .th-grp:first-child { border-left: none; padding-left: 0; }
   .th-bars { display: flex; gap: 4px; align-items: flex-end; } .th-glbl { font-size: 0.68rem; font-weight: 600; color: var(--text2); text-align: center; white-space: nowrap; }
@@ -350,6 +368,7 @@
 <nav>
   <button class="tab-btn active" onclick="switchTab('session',this)">📊 Sesión</button>
   <button class="tab-btn" onclick="switchTab('progress',this)">📈 Progreso</button>
+  <button class="tab-btn" onclick="switchTab('calendar',this)">📅 Calendario</button>
   <button class="tab-btn" onclick="switchTab('records',this)">🏆 Records</button>
   <button class="tab-btn" onclick="switchTab('setup',this)">🔧 Setup Bici</button>
   <button class="tab-btn" onclick="switchTab('taller',this)">🛠 Taller</button>
@@ -513,6 +532,10 @@
   <div id="progress-root"><div class="loading"><div class="spinner"></div>Cargando progreso…</div></div>
 
   <div style="height:18px"></div>
+</div>
+
+<div class="tab-panel" id="tab-calendar">
+  <div id="calendar-root"><div class="loading"><div class="spinner"></div>Cargando calendario…</div></div>
 </div>
 
 </main>
@@ -916,6 +939,7 @@ function updateRecords() {
   renderPistasFrecuentes();
   renderScoreMes(thisMonth, all);
   renderProgress();
+  renderCalendar();
 }
 
 /* ══════════════════════════════════════════════
@@ -1507,6 +1531,58 @@ function renderCompare() {
       ${trailRows}
     </div>
     <div class="prog-sub" style="margin-top:8px">🟢/🔴 compara A contra B (B es la base). Distancia, desnivel y salidas son informativos: dependen de cuántas veces saliste. Un período en curso puede estar incompleto.</div>`;
+}
+
+/* ══════════════════════════════════════════════
+   CALENDARIO — salidas por mes
+══════════════════════════════════════════════ */
+const CAL = { y: null, m: null, sel: null };
+const MESES_L = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+function calRides() {
+  return (STATE.garminData?.activities || []).map(a => ({ a, d: pLocal(a.startTimeLocal) })).filter(x => x.d).sort((p, q) => p.d - q.d);
+}
+function calNav(delta) {
+  if (delta === 0) { const n = new Date(); CAL.y = n.getFullYear(); CAL.m = n.getMonth(); }
+  else { const d = new Date(CAL.y, CAL.m + delta, 1); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); }
+  CAL.sel = null; renderCalendar();
+}
+function calSel(day) { CAL.sel = day; renderCalendar(); }
+function renderCalendar() {
+  const root = document.getElementById('calendar-root');
+  if (!root || !STATE.garminData?.activities) return;
+  const now = new Date();
+  if (CAL.y == null) { CAL.y = now.getFullYear(); CAL.m = now.getMonth(); }
+  const all = calRides(), y = CAL.y, m = CAL.m;
+  const inMonth = all.filter(x => x.d.getFullYear() === y && x.d.getMonth() === m);
+  const byDay = {}; inMonth.forEach(x => (byDay[x.d.getDate()] = byDay[x.d.getDate()] || []).push(x));
+  const days = Object.keys(byDay).map(Number);
+  if (CAL.sel == null || !byDay[CAL.sel]) CAL.sel = days.length ? Math.max(...days) : null;
+  const km = inMonth.reduce((t, x) => t + (x.a.distance || 0), 0) / 1000, up = inMonth.reduce((t, x) => t + (x.a.elevationGain || 0), 0);
+  const maxKm = Math.max(1, ...Object.values(byDay).map(l => l.reduce((t, x) => t + (x.a.distance || 0), 0) / 1000));
+  const first = new Date(y, m, 1), dim = new Date(y, m + 1, 0).getDate(), lead = (first.getDay() + 6) % 7;
+  let cells = ''.padEnd(0);
+  for (let i = 0; i < lead; i++) cells += '<div class="cal-c empty"></div>';
+  for (let d = 1; d <= dim; d++) {
+    const L = byDay[d], isToday = now.getFullYear() === y && now.getMonth() === m && now.getDate() === d;
+    if (L) {
+      const k = L.reduce((t, x) => t + (x.a.distance || 0), 0) / 1000, a = (0.35 + 0.65 * Math.min(k / maxKm, 1)).toFixed(2);
+      cells += `<button class="cal-c has${d === CAL.sel ? ' sel' : ''}${isToday ? ' today' : ''}" style="--a:${a}" onclick="calSel(${d})"><span>${d}</span>${L.length > 1 ? `<i>${L.length}</i>` : ''}</button>`;
+    } else cells += `<div class="cal-c${isToday ? ' today' : ''}"><span>${d}</span></div>`;
+  }
+  const hdr = ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<div class="cal-h">${x}</div>`).join('');
+  let detail = '';
+  if (CAL.sel != null) {
+    const dd = new Date(y, m, CAL.sel);
+    detail = `<div class="cal-dtitle">${['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][dd.getDay()]} ${CAL.sel} de ${MESES_L[m].toLowerCase()}</div>` + byDay[CAL.sel].map(x => {
+      const a = x.a, dyn = a.mtbDynamics || {}, hh = String(x.d.getHours()).padStart(2, '0') + ':' + String(x.d.getMinutes()).padStart(2, '0');
+      const bits = [`${((a.distance || 0) / 1000).toFixed(1)} km`, `↑ ${Math.round(a.elevationGain || 0)} m`, a.movingDuration ? formatTime(Math.round(a.movingDuration)) : null,
+        dyn.avgFlow > 0 ? `🌊 Flow ${dyn.avgFlow.toFixed(2)}` : null, a.maxSpeed ? `⚡ ${(a.maxSpeed * 3.6).toFixed(0)} km/h` : null, a.locationName ? `📍 ${esc(a.locationName)}` : null].filter(Boolean);
+      return `<div class="cal-ride"><div class="cal-rname">${esc(a.activityName || 'Salida')} <small>${hh}</small></div><div class="cal-rbits">${bits.map(b => `<span>${b}</span>`).join('')}</div></div>`;
+    }).join('');
+  } else detail = '<div class="prog-sub" style="margin-top:12px">Sin salidas este mes.</div>';
+  root.innerHTML = `<div class="cal-nav"><button onclick="calNav(-1)" aria-label="Mes anterior">‹</button><div class="cal-title">${MESES_L[m]} ${y}</div><button onclick="calNav(1)" aria-label="Mes siguiente">›</button><button class="cal-today" onclick="calNav(0)">Hoy</button></div>
+    <div class="cal-sum"><div><b>${inMonth.length}</b><span>salidas</span></div><div><b>${days.length}</b><span>días</span></div><div><b>${km.toFixed(0)}</b><span>km</span></div><div><b>${Math.round(up).toLocaleString('es-CL')}</b><span>m ↑</span></div></div>
+    <div class="cal-grid">${hdr}${cells}</div>${detail}`;
 }
 
 /* ══════════════════════════════════════════════
