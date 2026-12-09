@@ -244,6 +244,11 @@
   .th-select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); font-family: 'Inter', sans-serif; font-size: 0.88rem; color: var(--text); }
   .th-grp { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 0 8px; border-left: 1px dashed var(--border); } .th-grp:first-child { border-left: none; padding-left: 0; }
   .th-bars { display: flex; gap: 4px; align-items: flex-end; } .th-glbl { font-size: 0.68rem; font-weight: 600; color: var(--text2); text-align: center; white-space: nowrap; }
+  .th-svg { width: 100%; height: auto; display: block; }
+  .th-svg .th-g { stroke: var(--border); stroke-width: 1; } .th-svg .th-gv { stroke: var(--bg2); stroke-width: 1; } .th-svg .th-ax { stroke: var(--muted); stroke-width: 1; }
+  .th-svg .th-t { font-family: 'DM Mono', monospace; font-size: 12px; fill: var(--muted); } .th-svg .th-b { fill: var(--text); font-weight: 600; }
+  .th-svg .th-area { fill: var(--accent); fill-opacity: 0.22; } .th-svg .th-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+  .th-svg .th-dot { stroke: var(--surface); stroke-width: 2; fill: var(--muted); } .th-svg .th-dot.up { fill: var(--green); } .th-svg .th-dot.dn { fill: var(--red); } .th-svg .th-dot.best { stroke: #d4a017; stroke-width: 3; }
   .th-chart { display: flex; gap: 8px; align-items: flex-end; overflow-x: auto; padding: 4px 2px 6px; min-height: 150px; }
   .th-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-width: 40px; }
   .th-bar { width: 26px; border-radius: 6px 6px 0 0; background: var(--muted); } .th-bar.up { background: var(--green); } .th-bar.dn { background: var(--red); }
@@ -1363,33 +1368,49 @@ function thInner(rides, mode) {
   if (!PROG.trailSel || !L.some(t => t.k === PROG.trailSel)) PROG.trailSel = L.slice().sort((a, b) => b.n - a.n)[0].k;
   const k = PROG.trailSel;
   const trailSel = `<select class="th-select" onchange="setTrailSel(this.value)">${L.map(t => `<option value="${esc(t.k)}"${t.k === k ? ' selected' : ''}>${esc(t.name)} · ${t.n}×</option>`).join('')}</select>`;
-  // Grupos: todas las bajadas a la vez, agrupadas por período (semana / mes / año). Histórico = un solo grupo.
-  let groups;
-  if (mode === 'ride') groups = [{ label: 'Últimas 30 bajadas', P: trailPasses(rides, k).slice(-30) }];
-  else {
-    let bks = buildBuckets(rides, mode);
-    if (mode === 'week') bks = bks.slice(-12);
-    groups = bks.map(b => ({ label: b.label, P: trailPasses(b.rides, k) })).filter(g => g.P.length);
+  // Ventana según el selector: semana actual / mes actual / año actual / todo el historial
+  const now = new Date();
+  let from = null, to = now, ventana;
+  if (mode === 'week') { from = mondayOf(now); ventana = 'esta semana'; }
+  else if (mode === 'month') { from = new Date(now.getFullYear(), now.getMonth(), 1); ventana = 'este mes'; }
+  else if (mode === 'year') { from = new Date(Math.max(+new Date(now.getFullYear(), 0, 1), +PROGRESS_FROM)); ventana = 'este año'; }
+  else ventana = 'todo el historial desde mayo 2026';
+  const P = trailPasses(rides, k).filter(p => !from || p.date >= from);
+  if (!P.length) {
+    const lastEver = trailPasses(rides, k).slice(-1)[0];
+    return trailSel + `<div class="prog-sub" style="margin-top:10px">Sin bajadas de esta pista ${ventana}.${lastEver ? ' Tu última fue el ' + lastEver.date.getDate() + ' ' + MESES[lastEver.date.getMonth()] + ' (' + formatTime(Math.round(lastEver.sec)) + ').' : ''}</div>`;
   }
-  const all = [].concat(...groups.map(g => g.P));
-  if (!all.length) return trailSel + '<div class="prog-sub" style="margin-top:8px">Sin pasadas de esta pista en este rango.</div>';
-  const secs = all.map(p => p.sec), best = Math.min(...secs), worst = Math.max(...secs), avg = secs.reduce((a, c) => a + c, 0) / secs.length;
+  const secs = P.map(p => p.sec), best = Math.min(...secs), worst = Math.max(...secs), avg = secs.reduce((a, c) => a + c, 0) / secs.length;
+  // SVG continuo: eje X = fecha real, eje Y = tiempo (más alto = más lento)
+  const W = 600, H = 250, ml = 52, mr = 14, mt = 14, mb = 34, iw = W - ml - mr, ih = H - mt - mb;
+  let t0 = from ? +from : +P[0].date - 864e5, t1 = from ? +to : +P[P.length - 1].date + 864e5;
+  if (t1 <= t0) t1 = t0 + 864e5;
+  const pad = Math.max(3, (worst - best) * 0.18); let y0 = best - pad, y1 = worst + pad;
+  const X = d => ml + (+d - t0) / (t1 - t0) * iw, Y = v => mt + (v - y0) / (y1 - y0) * ih;
+  const baseY = mt + ih;
+  // rejilla horizontal con tiempos
+  let grid = '';
+  for (let i = 0; i <= 3; i++) { const v = y0 + (y1 - y0) * i / 3, y = Y(v); grid += `<line x1="${ml}" x2="${W - mr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" class="th-g"/><text x="${ml - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" class="th-t">${formatTime(Math.round(v))}</text>`; }
+  // marcas del eje X
+  let ticks = [];
+  if (mode === 'week') { for (let i = 0; i < 7; i++) { const d = new Date(from); d.setDate(d.getDate() + i); ticks.push([d, ['L','M','M','J','V','S','D'][i] + ' ' + d.getDate()]); } }
+  else if (mode === 'month') { const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(); for (let d = 1; d <= dim; d += 5) ticks.push([new Date(now.getFullYear(), now.getMonth(), d), String(d)]); }
+  else { const st = new Date(t0); let d = new Date(st.getFullYear(), st.getMonth() + (st.getDate() > 1 ? 1 : 0), 1); while (+d <= t1) { ticks.push([new Date(d), MESES[d.getMonth()]]); d = new Date(d.getFullYear(), d.getMonth() + 1, 1); } }
+  let xaxis = ticks.filter(([d]) => +d >= t0 && +d <= t1).map(([d, l]) => `<line x1="${X(d).toFixed(1)}" x2="${X(d).toFixed(1)}" y1="${mt}" y2="${baseY}" class="th-gv"/><text x="${X(d).toFixed(1)}" y="${H - 12}" text-anchor="middle" class="th-t">${l}</text>`).join('');
+  const pts = P.map(p => [X(p.date), Y(p.sec)]);
+  const line = pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
+  const area = P.length > 1 ? `<path d="${line} L${pts[pts.length - 1][0].toFixed(1)},${baseY} L${pts[0][0].toFixed(1)},${baseY} Z" class="th-area"/><path d="${line}" class="th-line"/>` : '';
   let prev = null;
-  const chart = groups.map(g => {
-    const bars = g.P.map(p => {
-      const h = Math.round(24 + (worst > best ? (p.sec - best) / (worst - best) : 0) * 86);
-      const cls = prev == null ? 'nt' : (p.sec < prev - 0.5 ? 'up' : (p.sec > prev + 0.5 ? 'dn' : 'nt'));
-      prev = p.sec;
-      return `<div class="th-col"><div class="th-val">${formatTime(Math.round(p.sec))}</div><div class="th-bar ${cls}${p.sec === best ? ' best' : ''}" style="height:${h}px"></div><div class="th-lbl">${p.date.getDate()}/${p.date.getMonth() + 1}</div></div>`;
-    }).join('');
-    return `<div class="th-grp"><div class="th-bars">${bars}</div><div class="th-glbl">${esc(g.label)}</div></div>`;
+  const dots = P.map((p, i) => {
+    const cls = prev == null ? 'nt' : (p.sec < prev - 0.5 ? 'up' : (p.sec > prev + 0.5 ? 'dn' : 'nt')); prev = p.sec;
+    const isBest = p.sec === best, lbl = P.length <= 14 ? `<text x="${pts[i][0].toFixed(1)}" y="${(pts[i][1] - 9).toFixed(1)}" text-anchor="middle" class="th-t th-b">${formatTime(Math.round(p.sec))}</text>` : '';
+    return `<g><circle cx="${pts[i][0].toFixed(1)}" cy="${pts[i][1].toFixed(1)}" r="${isBest ? 6.5 : 5}" class="th-dot ${cls}${isBest ? ' best' : ''}"><title>${p.date.getDate()} ${MESES[p.date.getMonth()]} · ${formatTime(Math.round(p.sec))}</title></circle>${lbl}</g>`;
   }).join('');
-  const n = all.length, last = all[n - 1], bf = n > 1 ? all[n - 2] : null, dl = bf ? (bf.sec - last.sec) / bf.sec * 100 : null;
-  const sum = `<b>${n}</b> bajada${n === 1 ? '' : 's'} · Mejor <b>${formatTime(Math.round(best))}</b> · Promedio <b>${formatTime(Math.round(avg))}</b> · Última <b>${formatTime(Math.round(last.sec))}</b>` + (dl == null ? '' : ` <span class="${Math.abs(dl) < 0.05 ? 'nt' : (dl > 0 ? 'up' : 'dn')}">(${Math.abs(dl) < 0.05 ? '＝ igual que la anterior' : (dl > 0 ? '▲ ' : '▼ ') + Math.abs(dl).toFixed(1) + '% vs la anterior'})</span>`);
-  const ventana = mode === 'week' ? 'las últimas 12 semanas' : mode === 'month' ? 'todos los meses' : mode === 'year' ? 'todos los años' : 'tus últimas 30 bajadas';
+  const n = P.length, last = P[n - 1], bf = n > 1 ? P[n - 2] : null, dl = bf ? (bf.sec - last.sec) / bf.sec * 100 : null;
+  const sum = `<b>${n}</b> bajada${n === 1 ? '' : 's'} ${ventana} · Mejor <b>${formatTime(Math.round(best))}</b> · Promedio <b>${formatTime(Math.round(avg))}</b> · Última <b>${formatTime(Math.round(last.sec))}</b>` + (dl == null ? '' : ` <span class="${Math.abs(dl) < 0.05 ? 'nt' : (dl > 0 ? 'up' : 'dn')}">(${Math.abs(dl) < 0.05 ? '＝ igual que la anterior' : (dl > 0 ? '▲ ' : '▼ ') + Math.abs(dl).toFixed(1) + '% vs la anterior'})</span>`);
   return `${trailSel}<div class="prog-sub" style="margin:10px 0">${sum}</div>
-    <div class="th-chart">${chart}</div>
-    <div class="prog-sub" style="margin-top:6px">Cada barra es <b>una bajada</b>, agrupadas por ${mode === 'week' ? 'semana' : mode === 'month' ? 'mes' : mode === 'year' ? 'año' : 'orden de fecha'} (${ventana}; desliza si son muchas). <b>Más baja = menos tiempo = más rápida</b>. 🟢 más rápida que la bajada anterior · 🔴 más lenta · borde dorado = la mejor de todas.</div>`;
+    <svg class="th-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Historial de tiempos">${grid}${xaxis}<line x1="${ml}" x2="${W - mr}" y1="${baseY}" y2="${baseY}" class="th-ax"/>${area}${dots}</svg>
+    <div class="prog-sub" style="margin-top:6px">Cada punto es una bajada, en su fecha real. <b>Más abajo = menos tiempo = más rápida</b>. 🟢 más rápida que la bajada anterior · 🔴 más lenta · aro dorado = tu mejor.</div>`;
 }
 function trailHistory(rides, mode) { return trailList(rides).length ? `<div id="th-root">${thInner(rides, mode)}</div>` : ''; }
 
