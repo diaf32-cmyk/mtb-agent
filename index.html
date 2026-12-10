@@ -271,6 +271,12 @@
   .th-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.66rem; color: var(--muted); margin-top: 2px; }
   .th-leg i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; background: var(--muted); } .th-leg i.up { background: var(--green); } .th-leg i.dn { background: var(--red); } .th-leg i.best { background: var(--surface); border: 2px solid #d4a017; width: 6px; height: 6px; }
   .th-leg .th-hint { margin-left: auto; }
+  .th-svg { max-height: none; margin-top: 10px; } .th-svg .th-line { stroke: var(--border); stroke-width: 1.5; }
+  .th-svg .th-band { fill: var(--border); opacity: 0.3; } .th-svg .th-med { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 5 4; }
+  .th-svg .th-dot.out { fill: none; stroke: var(--muted); stroke-width: 1.5; } .th-leg i.out { background: transparent; border: 1.5px solid var(--muted); }
+  .th-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+  .th-tile { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; }
+  .th-tl, .th-ts { font-size: 0.66rem; color: var(--muted); } .th-tv { font-size: 1.25rem; font-weight: 700; color: var(--text); }
   .th-chart { display: flex; gap: 8px; align-items: flex-end; overflow-x: auto; padding: 4px 2px 6px; min-height: 150px; }
   .th-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-width: 40px; }
   .th-bar { width: 26px; border-radius: 6px 6px 0 0; background: var(--muted); } .th-bar.up { background: var(--green); } .th-bar.dn { background: var(--red); }
@@ -1408,49 +1414,65 @@ function thInner(rides, mode) {
     const lastEver = trailPasses(rides, k).slice(-1)[0];
     return trailSel + `<div class="prog-sub" style="margin-top:10px">Sin bajadas de esta pista ${ventana}.${lastEver ? ' Tu última fue el ' + lastEver.date.getDate() + ' ' + MESES[lastEver.date.getMonth()] + ' (' + formatTime(Math.round(lastEver.sec)) + ').' : ''}</div>`;
   }
-  const secs = P.map(p => p.sec), best = Math.min(...secs), worst = Math.max(...secs), avg = secs.reduce((a, c) => a + c, 0) / secs.length;
-  // SVG limpio: curva suave + degradé, sin rejilla vertical
-  const W = 600, H = 176, ml = 52, mr = 12, mt = 22, mb = 22, iw = W - ml - mr, ih = H - mt - mb;
-  let t0 = from ? +from : +P[0].date - 864e5, t1 = from ? +to : +P[P.length - 1].date + 864e5;
-  if (t1 <= t0) t1 = t0 + 864e5;
-  const pad = Math.max(3, (worst - best) * 0.22); let y0 = best - pad, y1 = worst + pad;
-  const X = d => ml + (+d - t0) / (t1 - t0) * iw, Y = v => mt + (y1 - v) / (y1 - y0) * ih, baseY = mt + ih;
-  let grid = '';
-  [0, 1].forEach(i => { const v = i ? y1 - pad * 0.4 : y0 + pad * 0.4, y = Y(v); grid += `<line x1="${ml}" x2="${W - mr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" class="th-g"/><text x="${ml - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" class="th-t">${formatTime(Math.round(v))}</text>`; });
-  let ticks = [];
-  if (mode === 'week') { for (let i = 0; i < 7; i++) { const d = new Date(from); d.setDate(d.getDate() + i); ticks.push([d, ['L','M','M','J','V','S','D'][i] + ' ' + d.getDate()]); } }
-  else if (mode === 'month') { const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(); for (let d = 1; d <= dim; d += 5) ticks.push([new Date(now.getFullYear(), now.getMonth(), d), String(d)]); }
-  else { const st = new Date(t0); let d = new Date(st.getFullYear(), st.getMonth() + (st.getDate() > 1 ? 1 : 0), 1); while (+d <= t1) { ticks.push([new Date(d), MESES[d.getMonth()]]); d = new Date(d.getFullYear(), d.getMonth() + 1, 1); } }
-  const xaxis = ticks.filter(([d]) => +d >= t0 && +d <= t1).map(([d, l]) => `<text x="${X(d).toFixed(1)}" y="${H - 5}" text-anchor="middle" class="th-t">${l}</text>`).join('');
-  // puntos (x estrictamente creciente) + curva monótona (sin sobrepasos)
-  const pts = []; P.forEach(p => { let x = X(p.date); if (pts.length && x < pts[pts.length - 1][0] + 2) x = pts[pts.length - 1][0] + 2; pts.push([x, Y(p.sec)]); });
-  const smooth = q => {
-    const n = q.length; if (n < 2) return '';
-    const dx = [], m = [], t = [];
-    for (let i = 0; i < n - 1; i++) { dx.push(q[i + 1][0] - q[i][0]); m.push((q[i + 1][1] - q[i][1]) / dx[i]); }
-    t.push(m[0]); for (let i = 1; i < n - 1; i++) t.push(m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2); t.push(m[n - 2]);
-    for (let i = 0; i < n - 1; i++) { if (m[i] === 0) { t[i] = 0; t[i + 1] = 0; continue; } const a = t[i] / m[i], b = t[i + 1] / m[i], h = Math.hypot(a, b); if (h > 3) { t[i] = 3 * a / h * m[i]; t[i + 1] = 3 * b / h * m[i]; } }
-    let d = 'M' + q[0][0].toFixed(1) + ',' + q[0][1].toFixed(1);
-    for (let i = 0; i < n - 1; i++) d += ' C' + (q[i][0] + dx[i] / 3).toFixed(1) + ',' + (q[i][1] + t[i] * dx[i] / 3).toFixed(1) + ' ' + (q[i + 1][0] - dx[i] / 3).toFixed(1) + ',' + (q[i + 1][1] - t[i + 1] * dx[i] / 3).toFixed(1) + ' ' + q[i + 1][0].toFixed(1) + ',' + q[i + 1][1].toFixed(1);
-    return d;
-  };
-  const curve = smooth(pts);
-  const area = P.length > 1 ? `<path d="${curve} L${pts[pts.length - 1][0].toFixed(1)},${baseY} L${pts[0][0].toFixed(1)},${baseY} Z" fill="url(#thg)"/><path d="${curve}" class="th-line"/>` : '';
-  const iBest = secs.indexOf(best), iLast = P.length - 1;
-  let prev = null;
-  const dots = P.map((p, i) => {
-    const cls = prev == null ? 'nt' : (p.sec < prev - 0.5 ? 'up' : (p.sec > prev + 0.5 ? 'dn' : 'nt')); prev = p.sec;
-    const isBest = i === iBest;
-    return `<circle cx="${pts[i][0].toFixed(1)}" cy="${pts[i][1].toFixed(1)}" r="${isBest ? 5.5 : 3.8}" class="th-dot ${cls}${isBest ? ' best' : ''}"><title>${p.date.getDate()} ${MESES[p.date.getMonth()]} · ${formatTime(Math.round(p.sec))}</title></circle>`;
-  }).join('');
-  const tag = (i, txt) => { const x = Math.min(Math.max(pts[i][0], ml + 22), W - mr - 22); return `<text x="${x.toFixed(1)}" y="${(pts[i][1] - 10).toFixed(1)}" text-anchor="middle" class="th-tag">${txt}</text>`; };
-  const tags = (iBest === iLast || P.length === 1) ? tag(iBest, formatTime(Math.round(best))) : tag(iBest, '★ ' + formatTime(Math.round(best))) + tag(iLast, formatTime(Math.round(P[iLast].sec)));
-  const n = P.length, last = P[n - 1], bf = n > 1 ? P[n - 2] : null, dl = bf ? (bf.sec - last.sec) / bf.sec * 100 : null;
-  const sum = `<b>${n}</b> bajada${n === 1 ? '' : 's'} ${ventana} · Mejor <b>${formatTime(Math.round(best))}</b> · Promedio <b>${formatTime(Math.round(avg))}</b> · Última <b>${formatTime(Math.round(last.sec))}</b>` + (dl == null ? '' : ` <span class="${Math.abs(dl) < 0.05 ? 'nt' : (dl > 0 ? 'up' : 'dn')}">(${Math.abs(dl) < 0.05 ? '＝ igual' : (dl > 0 ? '▲ ' : '▼ ') + Math.abs(dl).toFixed(1) + '% vs la anterior'})</span>`);
-  return `${trailSel}<div class="prog-sub" style="margin:10px 0 4px">${sum}</div>
-    <svg class="th-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Historial de tiempos"><defs><linearGradient id="thg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity="0.32"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>${grid}${xaxis}${area}${dots}${tags}</svg>
-    <div class="th-leg"><span><i class="up"></i>más rápida que la anterior</span><span><i class="dn"></i>más lenta</span><span><i class="best"></i>tu mejor</span><span class="th-hint">↑ más alto = más lento</span></div>`;
+  // Referencia: toda la historia de la pista (no solo la ventana elegida)
+  const todas = trailPasses(rides, k);
+  const orden = todas.map(p => p.sec).sort((x, y) => x - y), nT = orden.length;
+  const med = nT % 2 ? orden[(nT - 1) / 2] : (orden[nT / 2 - 1] + orden[nT / 2]) / 2;
+  const atipica = p => p.sec > med * TH_ATIPICA;
+  const normales = todas.filter(p => !atipica(p));
+  const mejor = Math.min(...normales.map(p => p.sec));
+  const desafio = eligibleEntries(k, detectedTrailMap()[k]).map(e => e.seconds);
+  const last = P[P.length - 1], dm = last.sec / med - 1;
+  const tile = (l, v, sub) => `<div class="th-tile"><div class="th-tl">${l}</div><div class="th-tv">${v}</div><div class="th-ts">${sub}</div></div>`;
+  const tiles = '<div class="th-tiles">'
+    + tile('Última salida', formatTime(Math.round(last.sec)), Math.abs(dm) < TH_UMBRAL ? 'dentro de lo típico' : Math.round(Math.abs(dm) * 100) + '% ' + (dm > 0 ? 'más lenta' : 'más rápida') + ' que lo típico')
+    + tile('Tiempo típico', formatTime(Math.round(med)), 'mediana de ' + nT + ' salida' + (nT === 1 ? '' : 's'))
+    + tile('Mejor histórico', formatTime(Math.round(mejor)), 'desde mayo 2026')
+    + tile('Mejor del desafío', desafio.length ? formatTime(Math.round(Math.min(...desafio))) : '—', 'desde julio')
+    + '</div>';
+  // Un punto por salida, separados parejo, unidos con rectas
+  const W = 600, H = 190, ml = 52, mr = 12, mt = 24, mb = 22, iw = W - ml - mr, ih = H - mt - mb;
+  const vis = P.filter(p => !atipica(p)).map(p => p.sec);
+  let lo = Math.min(med * 0.92, ...vis), hi = Math.max(med * 1.08, ...vis);
+  const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+  const n = P.length;
+  const X = i => n === 1 ? ml + iw / 2 : ml + 12 + i * (iw - 24) / (n - 1);
+  const Y = v => mt + (hi - v) / (hi - lo) * ih;
+  let g = `<rect x="${ml}" y="${Y(med * (1 + TH_UMBRAL)).toFixed(1)}" width="${iw}" height="${(Y(med * (1 - TH_UMBRAL)) - Y(med * (1 + TH_UMBRAL))).toFixed(1)}" class="th-band"/><line x1="${ml}" x2="${W - mr}" y1="${Y(med).toFixed(1)}" y2="${Y(med).toFixed(1)}" class="th-med"/>`;
+  const ejes = [med].concat(vis.length ? [Math.min(...vis), Math.max(...vis)] : []);
+  ejes.forEach((v, i) => { if (i && Math.abs(Y(v) - Y(med)) < 13) return; g += `<text x="${ml - 6}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end" class="th-t">${formatTime(Math.round(v))}</text>`; });
+  let path = '', pen = 'M';
+  P.forEach((p, i) => { if (atipica(p)) { pen = 'M'; return; } path += pen + X(i).toFixed(1) + ',' + Y(p.sec).toFixed(1) + ' '; pen = 'L'; });
+  g += `<path d="${path}" class="th-line"/>`;
+  let lastX = -99, lastM = -1;
+  P.forEach((p, i) => {
+    const fecha = p.date.getDate() + ' ' + MESES[p.date.getMonth()];
+    const antes = normales.filter(q => q.date < p.date).slice(-1)[0];
+    let cls = 'nt', txt = 'primera registrada';
+    if (atipica(p)) { cls = 'out'; txt = 'atípica: ' + Math.round((p.sec / med - 1) * 100) + '% sobre lo típico, queda fuera de la escala'; }
+    else if (antes) {
+      const c = p.sec / antes.sec - 1;
+      txt = Math.abs(c) < TH_UMBRAL ? 'similar a la anterior' : (Math.abs(c) * 100).toFixed(1) + '% ' + (c < 0 ? 'más rápida' : 'más lenta') + ' que la anterior';
+      if (Math.abs(c) >= TH_UMBRAL) cls = c < 0 ? 'up' : 'dn';
+    }
+    const x = X(i), y = atipica(p) ? mt - 10 : Y(p.sec);
+    const detalle = `${fecha} · ${formatTime(Math.round(p.sec))} · ${txt}`;
+    g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" class="th-dot ${cls}"/>`;
+    if (atipica(p)) { const izq = x > W - 160; g += `<text x="${(x + (izq ? -9 : 9)).toFixed(1)}" y="${(y + 3.5).toFixed(1)}" text-anchor="${izq ? 'end' : 'start'}" class="th-t">${formatTime(Math.round(p.sec))} (fuera de escala)</text>`; }
+    g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="transparent" style="cursor:pointer" onclick="thDetalle(this)" onmouseenter="thDetalle(this)" data-t="${detalle}"><title>${detalle}</title></circle>`;
+    const porMes = mode === 'year' || mode === 'ride' || (mode !== 'week' && n > 8);
+    const lbl = porMes ? MESES[p.date.getMonth()] : fecha;
+    if ((!porMes || p.date.getMonth() !== lastM) && x - lastX >= (porMes ? 26 : 44)) { g += `<text x="${x.toFixed(1)}" y="${H - 5}" text-anchor="middle" class="th-t">${lbl}</text>`; lastX = x; lastM = p.date.getMonth(); }
+  });
+  const sum = `<b>${n}</b> salida${n === 1 ? '' : 's'} ${ventana}`;
+  return `${trailSel}<div class="prog-sub" style="margin:10px 0 8px">${sum}</div>${tiles}
+    <svg class="th-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Historial de tiempos">${g}</svg>
+    <div class="th-leg"><span><i class="up"></i>más rápida (3% o más)</span><span><i class="dn"></i>más lenta (3% o más)</span><span><i class="nt"></i>similar</span><span><i class="out"></i>atípica, fuera de escala</span><span>┄ típico (franja ±3%)</span><span class="th-hint">↑ más alto = más lento</span></div>
+    <div class="prog-sub" id="th-det" style="margin-top:8px">Toca un punto para ver el detalle.</div>`;
 }
+const TH_UMBRAL = 0.03;   // diferencia menor a esto = "similar"
+const TH_ATIPICA = 1.25;  // sobre 25% de la mediana = atípica
+function thDetalle(el) { const d = document.getElementById('th-det'); if (d) d.textContent = el.dataset.t; }
 function trailHistory(rides, mode) { return trailList(rides).length ? `<div id="th-root">${thInner(rides, mode)}</div>` : ''; }
 
 /* ── Render principal ── */
