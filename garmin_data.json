@@ -1,6 +1,80 @@
 {
-  "lastSync": "2026-12-09T12:52:14.307625",
+  "lastSync": "2026-12-19T12:58:21.359038",
   "activities": [
+    {
+      "activityId": 25443963858,
+      "activityName": "\ud83c\udf51",
+      "startTimeLocal": "2026-12-19T09:01:22.0",
+      "distance": 22102.08,
+      "duration": 7454.885,
+      "movingDuration": 5796.0,
+      "elevationGain": 874.0,
+      "elevationLoss": 878.0,
+      "avgSpeed": 2.9649999141693115,
+      "maxSpeed": 12.055000305175781,
+      "avgHR": 127.0,
+      "maxHR": 160.0,
+      "calories": 956.0,
+      "avgTemperature": 19.48748341627529,
+      "locationName": "Lo Barnechea",
+      "mtbDynamics": {
+        "grit": 97.70625305175781,
+        "avgFlow": 4.327304363250732,
+        "jumpCount": 54,
+        "waterEstimated": 1180.0,
+        "avgRespirationRate": 26.110000610351562,
+        "trainingEffect": 3.5,
+        "anaerobicTrainingEffect": 2.0999999046325684,
+        "trainingEffectLabel": "AEROBIC_BASE",
+        "activityTrainingLoad": 112.48713684082031,
+        "avgEbikeAssistLevelPercent": 0.0,
+        "eBikeBatteryUsage": 85,
+        "eBikeBatteryRemaining": 13,
+        "locationName": "Lo Barnechea",
+        "maxSpeed": 12.055000305175781
+      },
+      "segments": [
+        {
+          "name": "Mampato Durazno",
+          "seconds": 96.0,
+          "passes": 2,
+          "dist_m": 796,
+          "start_t": 1797699504.0,
+          "end_t": 1797699600.0
+        },
+        {
+          "name": "Parecero",
+          "seconds": 80.0,
+          "passes": 1,
+          "dist_m": 673,
+          "start_t": 1797697978.0,
+          "end_t": 1797698058.0
+        },
+        {
+          "name": "Starwars",
+          "seconds": 596.0,
+          "passes": 1,
+          "dist_m": 3137,
+          "start_t": 1797694697.0,
+          "end_t": 1797695320.0
+        },
+        {
+          "name": "La Virgen",
+          "seconds": 459.0,
+          "passes": 1,
+          "dist_m": 3356,
+          "start_t": 1797697374.0,
+          "end_t": 1797697833.0
+        }
+      ],
+      "maxSpeedTrail": "Parecero",
+      "bestJump": {
+        "score": 180,
+        "hangTime": 0.76,
+        "speed": 43.4,
+        "distance": 9.16
+      }
+    },
     {
       "activityId": 25342677698,
       "activityName": "\ud83c\udf51",
@@ -231,18 +305,8 @@
       "activityId": 25208587097,
       "activityName": "Sancri",
       "startTimeLocal": "2026-11-22T09:38:48.0",
-      "distance": 31047.73,
-      "duration": 28926.373,
-      "movingDuration": 7674.0,
+      "distance": 31047.73046875,
       "elevationGain": 744.0,
-      "elevationLoss": 682.0,
-      "avgSpeed": 1.0729999542236328,
-      "maxSpeed": 11.187000274658203,
-      "avgHR": 128.0,
-      "maxHR": 165.0,
-      "calories": 1138.0,
-      "avgTemperature": 25.068333341421734,
-      "locationName": "Vitacura",
       "mtbDynamics": {
         "grit": 75.87890625,
         "avgFlow": 3.973896026611328,
@@ -285,7 +349,16 @@
           "end_t": 1795368962.0
         }
       ],
-      "maxSpeedTrail": "Torre 5",
+      "maxSpeed": 11.187000274658203,
+      "avgSpeed": 1.0729999542236328,
+      "elevationLoss": 682.0,
+      "duration": 28926.373,
+      "movingDuration": 7674.0,
+      "avgHR": 128.0,
+      "maxHR": 165.0,
+      "calories": 1138.0,
+      "avgTemperature": 25.068333341421734,
+      "locationName": "Vitacura",
       "bestJump": {
         "score": 107,
         "hangTime": 0.504,
@@ -3187,19 +3260,19 @@
     }
   ],
   "latestDynamics": {
-    "grit": 58.65937423706055,
-    "avgFlow": 4.851325988769531,
-    "jumpCount": 60,
-    "waterEstimated": 651.0,
-    "avgRespirationRate": 21.309999465942383,
-    "trainingEffect": 2.5,
-    "anaerobicTrainingEffect": 2.0,
+    "grit": 97.70625305175781,
+    "avgFlow": 4.327304363250732,
+    "jumpCount": 54,
+    "waterEstimated": 1180.0,
+    "avgRespirationRate": 26.110000610351562,
+    "trainingEffect": 3.5,
+    "anaerobicTrainingEffect": 2.0999999046325684,
     "trainingEffectLabel": "AEROBIC_BASE",
-    "activityTrainingLoad": 55.149078369140625,
+    "activityTrainingLoad": 112.48713684082031,
     "avgEbikeAssistLevelPercent": 0.0,
-    "eBikeBatteryUsage": 50,
-    "eBikeBatteryRemaining": 48,
+    "eBikeBatteryUsage": 85,
+    "eBikeBatteryRemaining": 13,
     "locationName": "Lo Barnechea",
-    "maxSpeed": 12.857999801635742
+    "maxSpeed": 12.055000305175781
   }
 }
