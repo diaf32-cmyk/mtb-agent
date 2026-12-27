@@ -1,6 +1,71 @@
 {
-  "lastSync": "2026-12-26T17:36:09.657718",
+  "lastSync": "2026-12-27T16:59:54.125671",
   "activities": [
+    {
+      "activityId": 25523345257,
+      "activityName": "Guay Guay",
+      "startTimeLocal": "2026-12-27T09:58:18.0",
+      "distance": 25318.25,
+      "duration": 8916.725,
+      "movingDuration": 6912.0,
+      "elevationGain": 1199.0,
+      "elevationLoss": 1207.0,
+      "avgSpeed": 2.8389999866485596,
+      "maxSpeed": 12.970000267028809,
+      "avgHR": 131.0,
+      "maxHR": 169.0,
+      "calories": 1217.0,
+      "avgTemperature": 33.42406490540507,
+      "locationName": "Colina",
+      "mtbDynamics": {
+        "grit": 125.7328109741211,
+        "avgFlow": 4.2977294921875,
+        "jumpCount": 63,
+        "waterEstimated": 2476.0,
+        "avgRespirationRate": 27.989999771118164,
+        "trainingEffect": 3.9000000953674316,
+        "anaerobicTrainingEffect": 3.0,
+        "trainingEffectLabel": "AEROBIC_BASE",
+        "activityTrainingLoad": 175.3045196533203,
+        "avgEbikeAssistLevelPercent": 0.0,
+        "eBikeBatteryUsage": 73,
+        "eBikeBatteryRemaining": 27,
+        "locationName": "Colina",
+        "maxSpeed": 12.970000267028809
+      },
+      "segments": [
+        {
+          "name": "Bosque Grande",
+          "seconds": 160.0,
+          "passes": 2,
+          "dist_m": 1243,
+          "start_t": 1798395142.0,
+          "end_t": 1798395302.0
+        },
+        {
+          "name": "La Vaca",
+          "seconds": 159.0,
+          "passes": 1,
+          "dist_m": 1201,
+          "start_t": 1798389231.0,
+          "end_t": 1798389390.0
+        },
+        {
+          "name": "Litre",
+          "seconds": 232.0,
+          "passes": 1,
+          "dist_m": 1632,
+          "start_t": 1798392667.0,
+          "end_t": 1798392899.0
+        }
+      ],
+      "bestJump": {
+        "score": 124,
+        "hangTime": 0.528,
+        "speed": 41.0,
+        "distance": 6.01
+      }
+    },
     {
       "activityId": 25512588124,
       "activityName": "\ud83c\udf51",
@@ -3325,19 +3390,19 @@
     }
   ],
   "latestDynamics": {
-    "grit": 97.80000305175781,
-    "avgFlow": 4.591183185577393,
-    "jumpCount": 77,
-    "waterEstimated": 2099.0,
-    "avgRespirationRate": 30.729999542236328,
-    "trainingEffect": 5.0,
-    "anaerobicTrainingEffect": 4.0,
-    "trainingEffectLabel": "VO2MAX",
-    "activityTrainingLoad": 327.1484680175781,
+    "grit": 125.7328109741211,
+    "avgFlow": 4.2977294921875,
+    "jumpCount": 63,
+    "waterEstimated": 2476.0,
+    "avgRespirationRate": 27.989999771118164,
+    "trainingEffect": 3.9000000953674316,
+    "anaerobicTrainingEffect": 3.0,
+    "trainingEffectLabel": "AEROBIC_BASE",
+    "activityTrainingLoad": 175.3045196533203,
     "avgEbikeAssistLevelPercent": 0.0,
-    "eBikeBatteryUsage": 49,
-    "eBikeBatteryRemaining": 50,
-    "locationName": "Lo Barnechea",
-    "maxSpeed": 14.02400016784668
+    "eBikeBatteryUsage": 73,
+    "eBikeBatteryRemaining": 27,
+    "locationName": "Colina",
+    "maxSpeed": 12.970000267028809
   }
 }
