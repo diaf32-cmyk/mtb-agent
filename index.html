@@ -204,6 +204,7 @@
   .setup-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--bg2); }
   .setup-row:last-child { border-bottom: none; }
   .setup-param { font-size: 0.82rem; color: var(--text2); }
+  .setup-desde { display: block; font-family: 'DM Mono', monospace; font-size: 0.6rem; color: var(--muted); }
   .setup-val { font-family: 'DM Mono', monospace; font-size: 0.78rem; color: var(--text); }
   .setup-input { background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-family: 'DM Mono', monospace; font-size: 0.78rem; color: var(--text); width: 90px; outline: none; }
   .setup-input:focus { border-color: var(--accent); }
@@ -486,9 +487,10 @@
       <div class="setup-row"><span class="setup-param">Tokens</span><input class="setup-input" id="fork-tokens" placeholder="2"></div>
       <div class="setup-row"><span class="setup-param">Sag objetivo (mm)</span><input class="setup-input" id="fork-sag" placeholder="45"></div>
       <div class="setup-group-title">Amortiguación</div>
-      <div class="setup-row"><span class="setup-param">Rebote (clics)</span><input class="setup-input" id="fork-reb" placeholder="8"></div>
-      <div class="setup-row"><span class="setup-param">LSC (clics)</span><input class="setup-input" id="fork-lsc" placeholder="7"></div>
-      <div class="setup-row"><span class="setup-param">HSC (clics)</span><input class="setup-input" id="fork-hsc" placeholder="3"></div>
+      <div class="idx-note"><b>Cerrado</b> = tope girando a la derecha (horario). <b>Abierto</b> = tope girando a la izquierda (antihorario).<br><b>Rebote:</b> desde cerrado (lo más lento), cuenta abriendo.<br><b>LSC y HSC:</b> desde abierto (lo más blando), cuenta cerrando.</div>
+      <div class="setup-row"><span class="setup-param">Rebote <small class="setup-desde">clics desde cerrado</small></span><input class="setup-input" id="fork-reb" placeholder="8"></div>
+      <div class="setup-row"><span class="setup-param">LSC <small class="setup-desde">clics desde abierto</small></span><input class="setup-input" id="fork-lsc" placeholder="7"></div>
+      <div class="setup-row"><span class="setup-param">HSC <small class="setup-desde">clics desde abierto</small></span><input class="setup-input" id="fork-hsc" placeholder="3"></div>
     </div>
     <div class="card">
       <div class="setup-section-title">🟡 Amortiguador · Öhlins TTX22M</div>
@@ -497,9 +499,10 @@
       <div class="setup-row"><span class="setup-param">Preload (vueltas)</span><input class="setup-input" id="shock-preload" placeholder="1-2"></div>
       <div class="setup-row"><span class="setup-param">Sag medido (mm)</span><input class="setup-input" id="shock-sag" placeholder="~19"></div>
       <div class="setup-group-title">Amortiguación</div>
-      <div class="setup-row"><span class="setup-param">Rebote (clics)</span><input class="setup-input" id="shock-reb" placeholder="4"></div>
-      <div class="setup-row"><span class="setup-param">LSC (clics)</span><input class="setup-input" id="shock-lsc" placeholder="8"></div>
-      <div class="setup-row"><span class="setup-param">HSC</span><select class="setup-select" id="shock-hsc"><option value="I">I — Soft</option><option value="II" selected>II — Medium</option><option value="III">III — Hard</option></select></div>
+      <div class="idx-note">Öhlins cuenta <b>desde cerrado</b> (tope a la derecha, horario): gira a la izquierda y cuenta los clics. Ojo: en LSC es al revés que en la horquilla.<br><b>HSC:</b> palanca de 3 posiciones (I, II, III).</div>
+      <div class="setup-row"><span class="setup-param">Rebote <small class="setup-desde">clics desde cerrado</small></span><input class="setup-input" id="shock-reb" placeholder="4"></div>
+      <div class="setup-row"><span class="setup-param">LSC <small class="setup-desde">clics desde cerrado</small></span><input class="setup-input" id="shock-lsc" placeholder="8"></div>
+      <div class="setup-row"><span class="setup-param">HSC <small class="setup-desde">posición de la palanca</small></span><select class="setup-select" id="shock-hsc"><option value="I">I — Soft</option><option value="II" selected>II — Medium</option><option value="III">III — Hard</option></select></div>
     </div>
     <div class="card">
       <div class="setup-section-title">🔵 Setup Neumáticos</div>
